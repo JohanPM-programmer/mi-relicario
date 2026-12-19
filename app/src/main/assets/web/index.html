@@ -72,8 +72,15 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 #intro .tapa{transform-origin:6% 50%;transition:transform 1.3s cubic-bezier(.5,0,.2,1);backface-visibility:hidden}
 #intro.abierto .tapa{transform:rotateY(-165deg)}
 #intro .foto{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-46%);clip-path:circle(46%)}
-#intro .luz{position:absolute;left:50%;top:58%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;box-shadow:0 0 60px 40px #fff6;opacity:0;transition:opacity 1s,transform 1.2s}
-#intro.abierto .luz{opacity:1;transform:scale(6)}
+#intro .halo{position:absolute;left:50%;top:142px;width:260px;height:260px;margin:-130px;border-radius:50%;background:radial-gradient(circle,#ff8ab8cc,#ffb8d488 45%,transparent 70%);opacity:0;transform:scale(.6);transition:opacity 1.2s ease,transform 1.6s ease}
+#intro.abierto .halo{opacity:1;transform:scale(1.15)}
+#intro small{transition:opacity .4s}#intro.abierto small{opacity:0}
+#intro .chispa{z-index:3;background:#fff6c2!important}
+#intro .chispa{position:absolute;left:50%;top:52%;width:16px;height:16px;margin:-8px;opacity:0;background:#ffd76a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px #ff8ab4)}
+#intro.abierto .chispa{animation:chispa 1.3s ease-out var(--t) forwards}
+@keyframes chispa{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1.1)}}
+#intro.abierto .foto{animation:latido 1.4s ease .6s}
+@keyframes latido{40%{transform:translate(-50%,-46%) scale(1.08)}}
 #intro h1{margin:0;font:600 46px/1 'Dancing Script',cursive;color:#b0457e;text-shadow:0 2px 12px #fff}
 #intro small{font-weight:700;color:#9a6a8a}
 #bienv{position:fixed;inset:0;z-index:30;background:linear-gradient(170deg,#fff4f9,#f3e8ff);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px}
@@ -158,10 +165,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#ffffffee;color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:700;font-size:15px;box-shadow:0 8px 30px #3d234033;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;text-align:center;width:max-content;max-width:88vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="intro" aria-label="Mi Relicario"><div class="colgante"><div class="cadena"></div><div class="rel">
+<div id="intro" aria-label="Mi Relicario"><div class="colgante"><div class="halo"></div><div class="cadena"></div><div class="rel">
 <svg viewBox="0 0 100 100"><defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#b8822a"/></linearGradient><linearGradient id="oroIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dc8e"/><stop offset="1" stop-color="#d9a640"/></linearGradient></defs>
 <g fill="url(#oroIn)" stroke="#9a6a1e" stroke-width="2.4"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g><g fill="#fff6fa" stroke="#e8b84a" stroke-width="1.5" transform="translate(50 52) scale(.74) translate(-50 -52)"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g></svg>
-<img class="foto" src="img/icono.svg" alt=""><div class="luz"></div>
+<img class="foto" src="img/icono.svg" alt=""><i class="chispa" style="--a:0deg;--d:92px;--t:0.05s"></i><i class="chispa" style="--a:45deg;--d:80px;--t:0.12s"></i><i class="chispa" style="--a:90deg;--d:96px;--t:0.02s"></i><i class="chispa" style="--a:135deg;--d:78px;--t:0.15s"></i><i class="chispa" style="--a:180deg;--d:90px;--t:0.07s"></i><i class="chispa" style="--a:225deg;--d:84px;--t:0.1s"></i><i class="chispa" style="--a:270deg;--d:98px;--t:0.04s"></i><i class="chispa" style="--a:315deg;--d:82px;--t:0.13s"></i>
 <svg class="tapa" viewBox="0 0 100 100"><g fill="url(#oro)" stroke="#9a6a1e" stroke-width="2.4"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g><g fill="none" stroke="#fff4c8" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M30 30 C26 38 28 48 36 52"/><path d="M50 40 C44 34 36 38 40 46 C44 52 50 56 50 62 C50 56 56 52 60 46 C64 38 56 34 50 40 Z"/><path d="M70 30 C74 38 72 48 64 52"/></g><circle cx="50" cy="48" r="3.4" fill="#ff7fae" stroke="#9a6a1e" stroke-width="1"/></svg>
 </div></div><h1>Mi Relicario</h1><small>toca para abrir</small></div>
 <div id="bienv" role="dialog" aria-label="Bienvenida">
@@ -231,8 +238,9 @@ function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Re
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 
 $('play').addEventListener('click',()=>{if(NAT)Android.playPausa();setPlay(!playing)});
-$('next').addEventListener('click',()=>NAT?Android.siguiente():change(1));
-$('prev').addEventListener('click',()=>{if(NAT)return Android.anterior();if(pos>3){pos=0}else change(-1)});
+const resync=()=>[600,1400].forEach(t=>setTimeout(()=>{try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},t));
+$('next').addEventListener('click',()=>{if(NAT){Android.siguiente();resync()}else change(1)});
+$('prev').addEventListener('click',()=>{if(NAT){Android.anterior();resync();return}if(pos>3){pos=0}else change(-1)});
 $('seek').addEventListener('input',e=>{pos=+e.target.value});$('seek').addEventListener('change',e=>{if(!NAT)return;Android.irA(+e.target.value*1000);[700,1600].forEach(t=>setTimeout(()=>{try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},t))});
 $('seek').parentElement.addEventListener('pointerdown',()=>{if(NAT&&$('seek').disabled&&!SONGS[si].ad&&SONGS[si].d>1)toast('Con Spotify gratis no se puede adelantar la canción')});
 $('back').addEventListener('click',()=>NAT?Android.abrirSpotify():toast('Aquí volvería a Spotify'));

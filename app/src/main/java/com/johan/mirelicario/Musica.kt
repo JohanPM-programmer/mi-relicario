@@ -79,8 +79,9 @@ object Musica {
             return o.toString()
         }
         val titulo = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
-        val artista = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
+        val artistaCrudo = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
             ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
+        val artista = limpiar(artistaCrudo)
         val dur = md.getLong(MediaMetadata.METADATA_KEY_DURATION)
         val ps = c.playbackState
         val sonando = ps?.state == PlaybackState.STATE_PLAYING
@@ -95,20 +96,25 @@ object Musica {
         o.put("dur", dur)
         o.put("pos", pos)
         o.put("sonando", sonando)
-        o.put("anuncio", esAnuncio(titulo, artista, dur))
+        o.put("anuncio", esAnuncio(titulo, artistaCrudo, dur))
         val acc = ps?.actions ?: 0L
         o.put("puedeSaltar", (acc and PlaybackState.ACTION_SKIP_TO_NEXT) != 0L)
         o.put("puedeAdelantar", (acc and PlaybackState.ACTION_SEEK_TO) != 0L)
         return o.toString()
     }
 
+    /** Quita lo que Spotify agrega al artista, como " • Recommended for you". */
+    private fun limpiar(a: String): String = a.split(" • ", " · ").first().trim()
+
     private fun esAnuncio(t: String, a: String, dur: Long): Boolean {
-        val tl = t.lowercase()
-        val al = a.lowercase()
-        val palabras = listOf("advertisement", "anuncio", "publicidad", "spotify")
+        val tl = t.lowercase().trim()
+        val al = a.lowercase().trim()
+        val inicios = listOf("anuncio", "advertisement", "publicidad", "ad •", "patrocinado", "sponsored")
+        if (inicios.any { al.startsWith(it) }) return true
+        if (Regex("""\b\d+\s*(de|of)\s*\d+\b""").containsMatchIn(al) && dur in 1..65_000) return true
         if (a.isBlank() && t.isNotBlank()) return true
-        if (palabras.any { tl == it }) return true
-        if (al == "spotify" && (dur in 1..65_000)) return true
+        if (tl in listOf("advertisement", "anuncio", "publicidad", "spotify")) return true
+        if (al == "spotify" && dur in 1..65_000) return true
         return false
     }
 
