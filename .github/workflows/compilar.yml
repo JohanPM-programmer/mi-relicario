@@ -54,7 +54,10 @@ jobs:
         if: env.FIRMADA == '1'
         env:
           GH_TOKEN: ${{ github.token }}
+          MENSAJE: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" MiRelicario.apk \
+          # Solo los cambios marcados [para-ale] llegan a Ale; los demás son mini actualizaciones de prueba
+          if echo "$MENSAJE" | grep -q "\[para-ale\]"; then TIPO="--latest"; else TIPO="--prerelease"; fi
+          gh release create "v1.0.${{ github.run_number }}" MiRelicario.apk $TIPO \
             --title "Mi Relicario 1.0.${{ github.run_number }}" \
-            --notes "${{ github.event.head_commit.message || 'Nueva versión' }}"
+            --notes "${MENSAJE:-Nueva versión}"

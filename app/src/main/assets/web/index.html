@@ -309,11 +309,12 @@ if(NAT){
       $('seek').disabled=s.ad||!e.puedeAdelantar;$('playlist').classList.toggle('oculto',!!e.sonando)},
     alVolver(){[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
       try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
-    hayVersion(tag){$('upd').classList.add('on')},
+    hayVersion(tag,prueba){$('updTxt').textContent=prueba?'Mini actualización de prueba ('+tag+')':'con cositas nuevas para ti';$('upd').classList.add('on')},
     pideOrigen(){$('updTxt').textContent='Activa "Permitir de esta fuente", vuelve y toca Actualizar';$('updBtn').disabled=false;$('upd').classList.remove('bajando')},
     progreso(p){$('upd').classList.add('bajando');$('updBar').style.width=p+'%';$('updTxt').textContent=p>=100?'Listo, toca Instalar':'Descargando… '+p+'%';$('updBtn').disabled=p<100;if(p>=100)$('updBtn').textContent='Instalar'},
     errorDescarga(){$('updTxt').textContent='No se pudo descargar, prueba otra vez';$('updBtn').disabled=false;$('updBtn').textContent='Reintentar';$('upd').classList.remove('bajando')}
   };
+  {let n=0,tt;$('title')&&document.querySelector('.proto').addEventListener('click',()=>{n++;clearTimeout(tt);tt=setTimeout(()=>n=0,1500);if(n>=7){n=0;const on=Android.cambiarPruebas();toast(on?'Modo pruebas activado: recibirás mini actualizaciones':'Modo pruebas desactivado')}})}
   $('updBtn').addEventListener('click',()=>{const b=$('updBtn');if(b.disabled)return;b.disabled=true;$('upd').classList.add('bajando');$('updTxt').textContent='Preparando la descarga…';Android.actualizar()});
 }
 size();showSong();setScene();requestAnimationFrame(frame);

@@ -13,7 +13,13 @@ import kotlin.concurrent.thread
 
 /** Busca versiones nuevas en GitHub, descarga el APK y abre el instalador. */
 class Actualizador(private val act: Activity, private val js: (String) -> Unit) {
-    private val api = "https://api.github.com/repos/JohanPM-programmer/mi-relicario/releases/latest"
+    private val base = "https://api.github.com/repos/JohanPM-programmer/mi-relicario/releases"
+    private val prefs = act.getSharedPreferences("app", Activity.MODE_PRIVATE)
+
+    /** Modo pruebas: recibe también las mini actualizaciones (versiones de prueba). */
+    var pruebas: Boolean
+        get() = prefs.getBoolean("pruebas", false)
+        set(v) { prefs.edit().putBoolean("pruebas", v).apply() }
     private var apkUrl: String? = null
     private var bajando = false
     private var descargado = false
@@ -29,11 +35,24 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
     fun revisar() {
         thread {
             try {
-                val c = URL(api).openConnection() as HttpURLConnection
+                apkUrl = null
+                val c = URL(if (pruebas) "$base?per_page=10" else "$base/latest").openConnection() as HttpURLConnection
                 c.setRequestProperty("Accept", "application/vnd.github+json")
                 c.connectTimeout = 10_000; c.readTimeout = 10_000
                 if (c.responseCode != 200) return@thread
-                val o = JSONObject(c.inputStream.bufferedReader().readText())
+                val txt = c.inputStream.bufferedReader().readText()
+                val o = if (pruebas) {
+                    val lista = org.json.JSONArray(txt)
+                    var mejor: JSONObject? = null
+                    for (i in 0 until lista.length()) {
+                        val r = lista.getJSONObject(i)
+                        if (r.optBoolean("draft")) continue
+                        val n = r.optString("tag_name").substringAfterLast('.').toIntOrNull() ?: continue
+                        val m = mejor?.optString("tag_name")?.substringAfterLast('.')?.toIntOrNull() ?: -1
+                        if (n > m) mejor = r
+                    }
+                    mejor ?: return@thread
+                } else JSONObject(txt)
                 val tag = o.optString("tag_name")
                 val codigo = tag.substringAfterLast('.').toIntOrNull() ?: return@thread
                 if (codigo <= BuildConfig.VERSION_CODE) return@thread
@@ -42,7 +61,7 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
                     val a = assets.getJSONObject(i)
                     if (a.optString("name").endsWith(".apk")) apkUrl = a.optString("browser_download_url")
                 }
-                if (apkUrl != null) js("window.relicario&&relicario.hayVersion(${JSONObject.quote(tag)})")
+                if (apkUrl != null) js("window.relicario&&relicario.hayVersion(${JSONObject.quote(tag)},${o.optBoolean("prerelease")})")
             } catch (_: Exception) {}
         }
     }

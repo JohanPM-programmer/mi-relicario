@@ -159,6 +159,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
         @JavascriptInterface fun abrirUrl(url: String) = abrirEnlace(url)
         @JavascriptInterface fun actualizar() = actualizador.descargar()
+        @JavascriptInterface fun esPruebas(): Boolean = actualizador.pruebas
+        @JavascriptInterface fun cambiarPruebas(): Boolean {
+            actualizador.pruebas = !actualizador.pruebas
+            actualizador.revisar()
+            return actualizador.pruebas
+        }
 
         @JavascriptInterface fun abrirSpotify() {
             val i = packageManager.getLaunchIntentForPackage("com.spotify.music")
