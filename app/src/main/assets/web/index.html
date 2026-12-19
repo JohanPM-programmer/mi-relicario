@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Relicario</title>
+<meta name="claude:search" content="Prototipo de una app de reproductor de música para celular en colores rosa y lila pastel. En lugar de la portada del álbum muestra escenas animadas que cambian con cada canción: una rosa de partículas, flores en caracteres ASCII, un gatito en los tejados, un prado con conejito, un lago con luciérnagas, un cuarto con lluvia, un cerezo con columpio y la constelación de Géminis. Tiene botones de anterior, pausa y siguiente, barra de progreso y un contador escondido.">
+<style>@font-face{font-family:'Nunito';font-weight:500;font-display:swap;src:url(fuentes/nunito-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(fuentes/nunito-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fuentes/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fuentes/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Dancing Script';font-weight:600;font-display:swap;src:url(fuentes/dancing-script-latin-600-normal.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light;--bg:#f7d6e4;--ac:#e86a9e;--ink:#3d2340;--soft:#3d234099}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;transition:background-color 1s;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#ffffff88,transparent 60%),radial-gradient(90% 60% at 50% 100%,#ffffff55,transparent 70%);pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{position:relative;max-width:440px;margin:0 auto;padding:14px 22px 26px;min-height:100svh;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;height:44px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#back{background:#ffffffaa;box-shadow:0 2px 10px #3d234018}
+#heart{color:var(--ac);transition:transform .2s}
+#heart.pop{transform:scale(1.3)}
+.proto{font:600 22px/1 'Dancing Script',cursive;color:var(--ink)}
+</style>
+<main>
+<header>
+  <button id="back" class="ib" aria-label="Volver a Spotify"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1DB954" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="proto">Mi Relicario</span>
+  <button id="heart" class="ib" aria-label="Corazón"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.7 2.9 5 6.6 5c2.1 0 3.6 1.2 4.4 2.5C11.8 6.2 13.3 5 15.4 5c3.7 0 5.6 3.7 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg></button>
+</header>
+
+<style>
+#card{position:relative;width:100%;aspect-ratio:1;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px -12px #3d234055,0 0 0 1px #ffffff66 inset;background:#2a1530}
+#art{display:block;width:100%;height:100%;transition:opacity .45s}
+#art.fade{opacity:0}
+.restr{display:none;font-size:13px!important;background:#fff;border-radius:14px;padding:10px 12px;color:#7a5a72}
+.nat .restr{display:block}
+.lnk2{color:#c2417a;font-weight:800;text-decoration:underline;padding:0;font-size:13px}
+#upd{position:fixed;left:16px;right:16px;bottom:18px;z-index:25;display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 10px 30px #5a2d4e33}
+#upd.on{display:flex;animation:entra .4s ease}
+#upd img{width:40px;height:40px}
+#upd div{flex:1;font-weight:700;color:#5a2d4e;font-size:14px;line-height:1.3}
+#upd small{display:block;color:#9a6a8a;font-weight:600}
+#upd button{min-height:42px;padding:8px 16px;border-radius:999px;background:#e86a9e;color:#fff;font-weight:800}
+
+#playlist{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:#ffffffb3;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 14px #3d23401a}
+.proto-n{margin:0;text-align:center;font-size:12px;color:var(--soft);font-weight:700}
+#anuncio{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(160deg,#ffd6e6,#e6d6ff);text-align:center;padding:20px}
+#anuncio.on{display:flex}
+#anuncio img{width:46%;animation:bop 1.1s ease-in-out infinite}
+#anuncio p{margin:0;font-weight:800;color:#6a3a5c;font-size:17px}
+#anuncio small{color:#8a5a7c;font-weight:700}
+#anuncio .dots span{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#e07aa8;animation:dot 1.2s infinite}
+#anuncio .dots span:nth-child(2){animation-delay:.2s}#anuncio .dots span:nth-child(3){animation-delay:.4s}
+@keyframes bop{50%{transform:translateY(-8px) rotate(-3deg)}}@keyframes dot{50%{opacity:.25;transform:scale(.7)}}
+.ctrl button:disabled{opacity:.35}
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#fff2f8,#ffd3e4 45%,#e4d2ff);transition:opacity .8s;cursor:pointer}
+#intro.fuera{opacity:0;pointer-events:none}
+#intro .colgante{position:relative;width:200px;height:240px;animation:mece 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes mece{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+#intro .cadena{position:absolute;left:50%;top:0;width:2px;height:60px;margin-left:-1px;background:repeating-linear-gradient(#e8b84a 0 4px,transparent 4px 7px)}
+#intro .rel{position:absolute;left:0;top:50px;width:200px;height:185px;perspective:900px}
+#intro .rel svg{position:absolute;inset:0;width:100%;height:100%}
+#intro .tapa{transform-origin:6% 50%;transition:transform 1.3s cubic-bezier(.5,0,.2,1);backface-visibility:hidden}
+#intro.abierto .tapa{transform:rotateY(-165deg)}
+#intro .foto{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-46%);clip-path:circle(46%)}
+#intro .luz{position:absolute;left:50%;top:58%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;box-shadow:0 0 60px 40px #fff6;opacity:0;transition:opacity 1s,transform 1.2s}
+#intro.abierto .luz{opacity:1;transform:scale(6)}
+#intro h1{margin:0;font:600 46px/1 'Dancing Script',cursive;color:#b0457e;text-shadow:0 2px 12px #fff}
+#intro small{font-weight:700;color:#9a6a8a}
+#bienv{position:fixed;inset:0;z-index:30;background:linear-gradient(170deg,#fff4f9,#f3e8ff);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px}
+#bienv.on{display:flex}
+#bienv .paso{display:none;flex-direction:column;align-items:center;text-align:center;gap:14px;max-width:360px}
+#bienv .paso.on{display:flex;animation:entra .4s ease}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}}
+#bienv img{width:150px}
+#bienv h2{margin:0;font:800 26px/1.2 Nunito,sans-serif;color:#5a2d4e}
+#bienv h2 .c{font:600 38px 'Dancing Script',cursive;color:#c2417a}
+#bienv p{margin:0;color:#7a5a72;font-weight:600;font-size:16px;line-height:1.5}
+#bienv ol{margin:0;padding-left:22px;text-align:left;color:#5a3a52;font-weight:700;line-height:1.7}
+#bienv .icon{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:#fff;box-shadow:0 8px 24px #c2417a22;font-size:0}
+#bienv .icon svg{width:44px;height:44px}
+#bienv .btn{min-height:48px;padding:12px 26px;border-radius:999px;background:#e86a9e;color:#fff;font-weight:800;font-size:16px;box-shadow:0 8px 20px -6px #e86a9e}
+#bienv .btn.ok{background:#5ac58a;box-shadow:none}
+#bienv .lnk{color:#9a6a8a;font-weight:700;font-size:14px;min-height:44px}
+#bienv .puntos{position:absolute;bottom:26px;display:flex;gap:8px}
+#bienv .puntos i{width:8px;height:8px;border-radius:50%;background:#e8c6d8}#bienv .puntos i.on{background:#e86a9e;width:22px;border-radius:6px}
+#verBienv{display:block;margin:6px auto 0;min-height:44px;color:var(--soft);font-weight:800;font-size:14px}
+
+#fondos{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;background:#0006;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;opacity:.75;transition:opacity .2s}
+#fondos:hover,#fondos:focus-visible{opacity:1}
+#panel{position:fixed;inset:0;background:#1a0f2477;display:flex;align-items:flex-end;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+#panel.on{opacity:1;pointer-events:auto}
+#hoja{width:min(440px,100%);max-height:78vh;background:#fff8fb;border-radius:24px 24px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px;transform:translateY(30px);transition:transform .25s;box-shadow:0 -10px 40px #3d234033}
+#panel.on #hoja{transform:none}
+#hoja h2{margin:0;font-size:20px;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+#cerrar{width:44px;height:44px;border-radius:50%;font-size:22px;color:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#f1e3ec;border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:40px;border-radius:10px;font-weight:800;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px #3d234018}
+.nota{margin:0;font-size:13px;color:var(--soft);font-weight:700}
+#lista{list-style:none;margin:0;padding:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lista button{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1.5px solid #f0dfe8;text-align:left;font-weight:700;font-size:14px;color:var(--ink)}
+#lista button.cur{border-color:var(--ac);background:#fff2f8}
+#lista i{flex:none;width:22px;height:22px;border-radius:7px;border:3px solid}
+#lista span{flex:1;line-height:1.2}
+#lista em,#lista b{display:table;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--ac);border-radius:6px;padding:2px 5px}
+#lista em{background:#b48ac9}
+#msg{position:absolute;left:0;right:0;top:12px;text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 6px #0009;opacity:0;pointer-events:none}
+#msg.on{animation:msg 5.5s ease forwards}
+@keyframes msg{0%{opacity:0;transform:translateY(-6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+</style>
+<div id="card"><canvas id="art" aria-label="Escena animada"></canvas><div id="anuncio"><img src="img/icono.svg" alt=""><p>Un momentito…</p><small>Kitty espera contigo a que vuelva tu música</small><div class="dots"><span></span><span></span><span></span></div></div><button id="fondos" aria-label="Elegir fondo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button></div>
+
+<style>
+.info{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+#title{margin:0;font-size:24px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#artist{margin:0;font-size:16px;color:var(--soft);font-weight:700}
+.bar{display:flex;flex-direction:column;gap:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--p,0%) 100% no-repeat,#ffffff99}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:#ffffff99}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;margin-top:-5px;box-shadow:0 1px 6px #3d234044}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px #3d234044}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:700}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:34px;margin-top:2px}
+.ctrl .ib{width:56px;height:56px;color:var(--ink)}
+#play{width:76px;height:76px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px var(--ac);transition:background-color 1s,transform .15s}
+#play:active{transform:scale(.94)}
+</style>
+<div class="info">
+  <p id="title">Canción</p>
+  <p id="artist">Artista</p>
+</div>
+<div class="bar">
+  <input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la canción">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+</div>
+<div class="ctrl">
+  <button id="prev" class="ib" aria-label="Anterior"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+  <button id="play" aria-label="Pausar"><svg id="pico" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  <button id="next" class="ib" aria-label="Siguiente"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+</div>
+<a id="playlist" href="https://open.spotify.com/playlist/64Cpoqdc8Jbn4ejk4AtCjm" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg>Escuchar mi playlist</a>
+
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#ffffffee;color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:700;font-size:15px;box-shadow:0 8px 30px #3d234033;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;text-align:center;width:max-content;max-width:88vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="intro" aria-label="Mi Relicario"><div class="colgante"><div class="cadena"></div><div class="rel">
+<svg viewBox="0 0 100 100"><defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#b8822a"/></linearGradient><linearGradient id="oroIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dc8e"/><stop offset="1" stop-color="#d9a640"/></linearGradient></defs>
+<g fill="url(#oroIn)" stroke="#9a6a1e" stroke-width="2.4"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g><g fill="#fff6fa" stroke="#e8b84a" stroke-width="1.5" transform="translate(50 52) scale(.74) translate(-50 -52)"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g></svg>
+<img class="foto" src="img/icono.svg" alt=""><div class="luz"></div>
+<svg class="tapa" viewBox="0 0 100 100"><g fill="url(#oro)" stroke="#9a6a1e" stroke-width="2.4"><path d="M50 92 C20 72 4 54 8 32 C12 12 36 8 50 26 C64 8 88 12 92 32 C96 54 80 72 50 92 Z"/></g><g fill="none" stroke="#fff4c8" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M30 30 C26 38 28 48 36 52"/><path d="M50 40 C44 34 36 38 40 46 C44 52 50 56 50 62 C50 56 56 52 60 46 C64 38 56 34 50 40 Z"/><path d="M70 30 C74 38 72 48 64 52"/></g><circle cx="50" cy="48" r="3.4" fill="#ff7fae" stroke="#9a6a1e" stroke-width="1"/></svg>
+</div></div><h1>Mi Relicario</h1><small>toca para abrir</small></div>
+<div id="bienv" role="dialog" aria-label="Bienvenida">
+<div class="paso on"><img src="img/icono.svg" alt=""><h2>Hola, <span class="c">Ale</span></h2><p>Esta app la hice solo para ti. Aquí suena tu música y en cada canción aparece un pedacito de nuestra historia.</p><p style="font-family:'Dancing Script',cursive;font-size:24px;color:#c2417a">— Johan</p><button class="btn" data-sig>Empezar</button></div>
+<div class="paso"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e86a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg></div><h2>Ver tu música</h2><p>Para mostrar la canción que suena en Spotify y poder pausarla o pasarla desde aquí.</p><p style="font-size:14px">Android lo llama "Acceso a notificaciones". Busca Mi Relicario y actívalo.</p><button class="btn" data-perm data-tipo="musica">Dar permiso</button><p class="restr">¿Te sale "Configuración restringida"? Toca <button class="lnk2" data-app>aquí</button>, luego los 3 puntitos ⋮ de arriba y "Permitir configuración restringida". Después vuelve y da el permiso otra vez.</p><button class="lnk" data-sig>Siguiente</button></div>
+<div class="paso"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e86a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></div><h2>Burbujita sobre Spotify</h2><p>Para que aparezca una burbuja rosada cuando abras Spotify y te traiga aquí con un toque.</p><p style="font-size:14px">Android lo llama "Mostrar sobre otras apps".</p><button class="btn" data-perm>Dar permiso</button><button class="lnk" data-sig>Siguiente</button></div>
+<div class="paso"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e86a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></div><h2>Saber cuándo abres Spotify</h2><p>Así la burbujita solo sale cuando estás en Spotify y no en otras apps.</p><p style="font-size:14px">Android lo llama "Acceso al uso de apps".</p><button class="btn" data-perm>Dar permiso</button><button class="lnk" data-sig>Siguiente</button></div>
+<div class="paso"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e86a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3"/><path d="M7 12h6"/></svg></div><h2>Que no se duerma</h2><p>Tu Honor ahorra batería cerrando apps. Para que Mi Relicario siga funcionando:</p><ol><li>Abre Ajustes</li><li>Batería</li><li>Inicio de aplicaciones</li><li>Busca Mi Relicario y pon "Gestionar manualmente"</li><li>Activa las tres opciones</li></ol><button class="btn" data-perm data-tipo="bateria">Ya lo hice</button><button class="lnk" data-sig>Siguiente</button></div>
+<div class="paso"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e86a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.8-8.6C2 8.4 3.8 5 7.2 5c2 0 3.4 1.1 4.8 2.6C13.4 6.1 14.8 5 16.8 5c3.4 0 5.2 3.4 4 6.4C19 15.6 12 20 12 20z"/></svg></div><h2>¡Listo!</h2><p>Pon tu playlist en Spotify y vuelve aquí. Toca la imagen para que pasen cositas, y con el botón de la esquina eliges tus fondos.</p><a class="btn" href="https://open.spotify.com/playlist/64Cpoqdc8Jbn4ejk4AtCjm" target="_blank" rel="noopener" style="text-decoration:none">Abrir mi playlist</a><button class="lnk" data-fin>Ir a Mi Relicario</button></div>
+<div class="puntos"></div></div>
+<div id="upd"><img src="img/icono.svg" alt=""><div>Hay una versión nueva<small id="updTxt">con cositas nuevas para ti</small></div><button id="updBtn">Actualizar</button></div><div id="toast" role="status"></div>
+<div id="panel" aria-hidden="true"><div id="hoja" role="dialog" aria-label="Fondos"><h2>Fondos<button id="cerrar" aria-label="Cerrar">×</button></h2>
+<div class="seg"><button id="mAle" aria-pressed="true">Aleatorio</button><button id="mFijo" aria-pressed="false">Elegir uno</button></div>
+<p class="nota" id="nota">En aleatorio salen todos una vez antes de repetirse.</p><ul id="lista"></ul><button id="verBienv">Ver la bienvenida otra vez</button></div></div>
+
+
+<script src="personajes.js"></script>
+<script src="kitty.js"></script>
+<script src="escenas.js"></script>
+<script src="escenas-img.js"></script>
+<script src="escenas-3d.js"></script>
+
+<script src="escenas-nuevas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('art'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const SCENES=window.ESCENAS;
+const NAT=!!window.Android;
+if(NAT){document.documentElement.classList.add('nat');const ps=document.querySelectorAll('#bienv .paso');ps[2].remove();ps[3].remove();}
+const SONGS=[
+ {t:'Die With A Smile',a:'Lady Gaga, Bruno Mars',d:252},
+ {t:'Ojitos Lindos',a:'Bad Bunny, Bomba Estéreo',d:258},
+ {t:'Anuncio',a:'Spotify',d:15,ad:true},
+ {t:'Until I Found You',a:'Stephen Sanchez',d:177},
+ {t:'Sweater Weather',a:'The Neighbourhood',d:240},
+ {t:'Te Vi',a:'Piso 21, Micro TDH',d:215},
+];
+let si=0,pos=0,playing=true,scene=null,st=0,lastScene=-1;
+const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+
+function size(){const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(scene)scene.init(W,H)}
+const hoy=new Date(),md=`${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+const okScene=sc=>!sc.fecha||(sc.fecha==='mes'?hoy.getDate()===11:sc.fecha===md)||window.PREVIEW_ESPECIALES;
+const NOMBRES={rosa:'Rosa de "te amo"',ascii:'Ramo de lirios',tejados:'Tejados de noche','prado-img':'Prado al atardecer',lago:'Lago y muelle',cuarto:'Cuarto con lluvia',cerezo:'Túnel de cerezos',geminis:'Géminis',hongos:'Bosque de hongos',playa:'Playa de noche',linternas:'Linternas flotantes',cumple:'Cumpleaños',aurora:'Aurora boreal',nieve:'Muñecos de nieve',mar:'Fondo del mar',fuegos:'Fuegos artificiales',mes:'Días juntos',neon:'Ciudad neón'};
+const store={get(k,d){try{const v=localStorage.getItem('ale_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ale_'+k,JSON.stringify(v))}catch(e){}}};
+let modo=store.get('modo','aleatorio'),fijo=store.get('fijo',null),bolsa=store.get('bolsa',[]);
+function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;
+  document.documentElement.style.setProperty('--bg',scene.pal.bg);document.documentElement.style.setProperty('--ac',scene.pal.ac);pintarLista()}
+function siguienteAleatoria(){const ok=SCENES.map((sc,i)=>i).filter(i=>okScene(SCENES[i]));bolsa=bolsa.filter(id=>ok.some(i=>SCENES[i].id===id));
+  if(!bolsa.length){bolsa=ok.map(i=>SCENES[i].id);for(let i=bolsa.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bolsa[i],bolsa[j]]=[bolsa[j],bolsa[i]]}if(lastScene>=0&&bolsa[0]===SCENES[lastScene].id&&bolsa.length>1)bolsa.push(bolsa.shift())}
+  const id=bolsa.shift();store.set('bolsa',bolsa);return SCENES.findIndex(sc=>sc.id===id)}
+function setScene(){const forced=SCENES.findIndex(sc=>sc.fecha&&sc.fecha!=='mes'&&sc.fecha===md);let k;
+  if(forced>=0&&lastScene!==forced)k=forced;else if(modo==='fijo'&&fijo&&SCENES.some(sc=>sc.id===fijo))k=SCENES.findIndex(sc=>sc.id===fijo);else k=siguienteAleatoria();show(k)}
+function pintarLista(){const ul=$('lista');if(!ul)return;$('mAle').setAttribute('aria-pressed',modo==='aleatorio');$('mFijo').setAttribute('aria-pressed',modo==='fijo');
+  ul.innerHTML=SCENES.map((sc,i)=>`<li><button data-k="${i}" class="${i===lastScene?'cur':''}"><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>${NOMBRES[sc.id]||sc.id}${sc.fecha?'<em>especial</em>':''}${modo==='fijo'&&sc.id===fijo?'<b>fijo</b>':''}</span></button></li>`).join('')}
+function change(dir){cv.classList.add('fade');setTimeout(()=>{const was=SONGS[si].ad;si=(si+dir+SONGS.length)%SONGS.length;pos=0;showSong();if(!SONGS[si].ad&&!was)setScene();else if(!SONGS[si].ad&&was){}cv.classList.remove('fade')},450)}
+function showSong(){const s=SONGS[si];$('title').textContent=s.ad?'Anuncio':s.t;$('artist').textContent=s.ad?'Tu música vuelve en un ratito':s.a;$('dur').textContent=fmt(s.d);$('seek').max=s.d;$('anuncio').classList.toggle('on',!!s.ad);$('next').disabled=$('prev').disabled=$('seek').disabled=!!s.ad;}
+function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Reproducir');
+  $('pico').innerHTML=v?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';}
+
+let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+
+$('play').addEventListener('click',()=>{if(NAT)Android.playPausa();setPlay(!playing)});
+$('next').addEventListener('click',()=>NAT?Android.siguiente():change(1));
+$('prev').addEventListener('click',()=>{if(NAT)return Android.anterior();if(pos>3){pos=0}else change(-1)});
+$('seek').addEventListener('input',e=>{pos=+e.target.value});$('seek').addEventListener('change',e=>{if(NAT)Android.irA(+e.target.value*1000)});
+$('back').addEventListener('click',()=>NAT?Android.abrirSpotify():toast('Aquí volvería a Spotify'));
+let lp,held=false;const hb=$('heart');
+hb.addEventListener('pointerdown',()=>{held=false;lp=setTimeout(()=>{held=true;const d0=new Date(2026,11,11),n=new Date(),d=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5);toast(`Juntos desde el 11 de diciembre · ${d} ${d===1?'día':'días'} ♥`)},600)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,()=>clearTimeout(lp)));
+hb.addEventListener('click',()=>{if(held)return;hb.classList.add('pop');setTimeout(()=>hb.classList.remove('pop'),200)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1);if(e.key===' '&&e.target===document.body){e.preventDefault();setPlay(!playing)}});
+new ResizeObserver(size).observe(cv);
+const panel=$('panel');function abrir(v){panel.classList.toggle('on',v);panel.setAttribute('aria-hidden',!v);if(v){pintarLista();$('nota').textContent=modo==='fijo'?'Toca un fondo para dejarlo fijo en todas las canciones.':'En aleatorio salen todos una vez antes de repetirse.'}}
+$('fondos').addEventListener('click',e=>{e.stopPropagation();abrir(true)});$('cerrar').addEventListener('click',()=>abrir(false));panel.addEventListener('click',e=>{if(e.target===panel)abrir(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
+$('mAle').addEventListener('click',()=>{modo='aleatorio';store.set('modo',modo);abrir(true)});
+$('mFijo').addEventListener('click',()=>{modo='fijo';if(!fijo&&lastScene>=0)fijo=SCENES[lastScene].id;store.set('modo',modo);store.set('fijo',fijo);abrir(true)});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k;if(modo==='fijo'){fijo=SCENES[k].id;store.set('fijo',fijo)}cv.classList.add('fade');setTimeout(()=>{show(k);cv.classList.remove('fade')},300);pintarLista()});
+{const intro=$('intro');let abierto=false;const abrirRel=()=>{if(abierto)return;abierto=true;intro.classList.add('abierto');setTimeout(()=>{intro.classList.add('fuera');if(!store.get('bienvenida',false))mostrarBienv();else if(NAT&&!Android.tieneMusica()){mostrarBienv();verPaso(1)}},2300)};
+  intro.addEventListener('click',abrirRel);setTimeout(abrirRel,1800);}
+const bienv=$('bienv'),pasos=[...bienv.querySelectorAll('.paso')];let paso=0;
+function verPaso(i){paso=Math.max(0,Math.min(pasos.length-1,i));pasos.forEach((p,k)=>p.classList.toggle('on',k===paso));bienv.querySelector('.puntos').innerHTML=pasos.map((_,k)=>`<i class="${k===paso?'on':''}"></i>`).join('')}
+function mostrarBienv(){bienv.classList.add('on');verPaso(0)}
+bienv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-sig'))verPaso(paso+1);if(b.hasAttribute('data-app')&&NAT)Android.permiso('app');if(b.hasAttribute('data-perm')){const tp=b.dataset.tipo;if(NAT&&tp==='musica'&&!Android.tieneMusica()){Android.permiso('musica');return}if(NAT&&tp==='bateria'&&!b.classList.contains('ok')){Android.permiso('bateria')}b.textContent='¡Listo! ✓';b.classList.add('ok');setTimeout(()=>verPaso(paso+1),700)}if(b.hasAttribute('data-fin')){bienv.classList.remove('on');store.set('bienvenida',true)}});
+bienv.querySelectorAll('[data-perm]').forEach(b=>b.dataset.t=b.textContent);
+$('verBienv').addEventListener('click',()=>{abrir(false);bienv.querySelectorAll('[data-perm]').forEach(b=>{b.classList.remove('ok');b.textContent=b.dataset.t});mostrarBienv()});
+cv.addEventListener('pointerdown',e=>{if(!scene||!scene.tap)return;const r=cv.getBoundingClientRect();scene.tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+function mensaje(){const m=$('msg');if(!m)return;const d0=new Date(2026,11,11),n=new Date(),dias=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5)+1;
+  const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];m.textContent=`Hoy ${n.getDate()} de ${meses[n.getMonth()]} · día ${dias} juntos`;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){pos+=dt;if(NAT)pos=Math.min(pos,SONGS[si].d);else if(pos>=SONGS[si].d)change(1)}
+  const sk=$('seek');sk.value=pos;sk.style.setProperty('--p',(pos/(SONGS[si].d||1)*100)+'%');$('cur').textContent=fmt(pos);
+  if(scene&&W){try{scene.draw(ctx,W,H,now/1000-st)}catch(e){console.warn(e)}}
+  requestAnimationFrame(frame)}
+window.__go=k=>show(k);
+if(NAT){
+  SONGS.length=0;SONGS.push({t:'Abre tu playlist',a:'Pon música en Spotify y vuelve aquí',d:0});setPlay(false);
+  let clave=null,primera=true,urlUpd=false;
+  window.relicario={
+    actualizar(e){const s=SONGS[0];
+      if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);return}
+      const k=e.titulo+'|'+e.artista;
+      s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
+      if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){cv.classList.add('fade');setTimeout(()=>{setScene();cv.classList.remove('fade')},450)}primera=false}
+      if(!s.ad&&!e.puedeSaltar)$('next').disabled=false},
+    alVolver(){const m=$('bienv').querySelector('[data-tipo="musica"]');if(m&&Android.tieneMusica()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on'))setTimeout(()=>verPaso(paso+1),700)}
+      try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
+    hayVersion(tag){$('upd').classList.add('on')},
+    pideOrigen(){$('updTxt').textContent='Activa "Permitir de esta fuente", vuelve y toca Actualizar'},
+    progreso(p){$('updTxt').textContent=p>=100?'Listo, toca Instalar':'Descargando… '+p+'%';$('updBtn').disabled=p<100},
+    errorDescarga(){$('updTxt').textContent='No se pudo descargar, prueba otra vez';$('updBtn').disabled=false}
+  };
+  $('updBtn').addEventListener('click',()=>Android.actualizar());
+}
+size();showSong();setScene();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
