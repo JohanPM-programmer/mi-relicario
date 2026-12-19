@@ -51,6 +51,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 #upd small{display:block;color:#9a6a8a;font-weight:600}
 #upd button{min-height:42px;padding:8px 16px;border-radius:999px;background:#e86a9e;color:#fff;font-weight:800}
 
+#lista .bloq{opacity:.6}
 #playlist.oculto{visibility:hidden;opacity:0}
 #playlist{transition:opacity .4s;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:#ffffffb3;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 14px #3d23401a}
 .proto-n{margin:0;text-align:center;font-size:12px;color:var(--soft);font-weight:700}
@@ -231,7 +232,7 @@ function siguienteAleatoria(){const ok=SCENES.map((sc,i)=>i).filter(i=>okScene(S
 function setScene(){const forced=SCENES.findIndex(sc=>(sc.fecha&&sc.fecha!=='mes'&&sc.fecha===md)||(sc.forzar||[]).includes(md));let k;
   if(forced>=0&&lastScene!==forced)k=forced;else if(modo==='fijo'&&fijo&&SCENES.some(sc=>sc.id===fijo))k=SCENES.findIndex(sc=>sc.id===fijo);else k=siguienteAleatoria();show(k)}
 function pintarLista(){const ul=$('lista');if(!ul)return;$('mAle').setAttribute('aria-pressed',modo==='aleatorio');$('mFijo').setAttribute('aria-pressed',modo==='fijo');
-  ul.innerHTML=SCENES.map((sc,i)=>`<li><button data-k="${i}" class="${i===lastScene?'cur':''}"><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>${NOMBRES[sc.id]||sc.id}${sc.fecha?'<em>especial</em>':''}${modo==='fijo'&&sc.id===fijo?'<b>fijo</b>':''}</span></button></li>`).join('')}
+  ul.innerHTML=SCENES.map((sc,i)=>sc.id==='cumple'&&!okScene(sc)?`<li><button class="bloq" data-bloq><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>Cumpleaños 🔒<em>sorpresa · faltan ${diasCumple()} días</em></span></button></li>`:`<li><button data-k="${i}" class="${i===lastScene?'cur':''}"><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>${NOMBRES[sc.id]||sc.id}${sc.fecha?'<em>especial</em>':''}${modo==='fijo'&&sc.id===fijo?'<b>fijo</b>':''}</span></button></li>`).join('')}
 function change(dir){cv.classList.add('fade');setTimeout(()=>{const was=SONGS[si].ad;si=(si+dir+SONGS.length)%SONGS.length;pos=0;showSong();if(!SONGS[si].ad&&!was)setScene();else if(!SONGS[si].ad&&was){}cv.classList.remove('fade')},450)}
 function showSong(){const s=SONGS[si];$('title').textContent=s.ad?'Anuncio':s.t;$('artist').textContent=s.ad?'Tu música vuelve en un ratito':s.a;$('dur').textContent=fmt(s.d);$('seek').max=s.d;$('anuncio').classList.toggle('on',!!s.ad);$('next').disabled=$('prev').disabled=$('seek').disabled=!!s.ad;}
 function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Reproducir');
@@ -239,7 +240,14 @@ function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Re
 
 const FRASES=['{n} días juntos y contando','Mira, vamos {n} días de la mano','Feliz día {n} a tu lado','{n} días eligiéndote','Ya son {n} días, y quiero muchos más','Día {n} de nuestra historia','{n} días guardados en este relicario','{n} días contigo, mi persona favorita','Feliz {n} días juntos, amor','{n} días y cada uno me gusta más'];
 let ultFrase=-1;
-function frase(d){const h='\u00a0♥',n=new Date(),m=(n.getFullYear()-2026)*12+n.getMonth()-11;
+function diasCumple(){const n=new Date(),h=new Date(n.getFullYear(),n.getMonth(),n.getDate());let c=new Date(n.getFullYear(),5,5);if(c<h)c=new Date(n.getFullYear()+1,5,5);return Math.round((c-h)/864e5)}
+function fraseCumple(){const d=diasCumple(),ed=new Date(Date.now()+d*864e5).getFullYear()-2007,h='\u00a0♥';
+  if(d===0)return'¡Hoy es tu día! Feliz cumpleaños'+h;if(d===1)return'¡Mañana es tu cumple!'+h;
+  if(d<=7)return`Solo ${d} días más para tu cumple`+h;if(d<=31)return`Faltan ${d} días para tus ${ed}`+h;
+  const m=Math.round(d/30.4);return pick([`Mira, a solo ${m} meses de tu cumple`,`Faltan ${m} meses para tus ${ed}`,`${d} días para tu cumple, ya casi`])+h}
+function frase(d){{const dc=diasCumple();if(dc===0||Math.random()<(dc<=31?.5:.25))return fraseCumple()}
+  return fraseJuntos(d)}
+function fraseJuntos(d){const h='\u00a0♥',n=new Date(),m=(n.getFullYear()-2026)*12+n.getMonth()-11;
   if(d<=0)return'Hoy empieza nuestra historia'+h;
   if(d===1)return'¡Nuestro primer día juntos!'+h;
   if(n.getDate()===11&&m>=1)return(m%12===0?`¡Feliz ${m/12===1?'primer año':m/12+' años'}, amor!`:`¡Feliz ${m===1?'primer mes':m+' meses'}, amor!`)+h;
@@ -267,7 +275,7 @@ $('fondos').addEventListener('click',e=>{e.stopPropagation();abrir(true)});$('ce
 addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
 $('mAle').addEventListener('click',()=>{modo='aleatorio';store.set('modo',modo);abrir(true)});
 $('mFijo').addEventListener('click',()=>{modo='fijo';if(!fijo&&lastScene>=0)fijo=SCENES[lastScene].id;store.set('modo',modo);store.set('fijo',fijo);abrir(true)});
-$('lista').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k;if(modo==='fijo'){fijo=SCENES[k].id;store.set('fijo',fijo)}cv.classList.add('fade');setTimeout(()=>{show(k);cv.classList.remove('fade')},300);pintarLista()});
+$('lista').addEventListener('click',e=>{if(e.target.closest('[data-bloq]')){toast('Este fondo es sorpresa, se abre el 5 de junio\u00a0♥');return}const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k;if(modo==='fijo'){fijo=SCENES[k].id;store.set('fijo',fijo)}cv.classList.add('fade');setTimeout(()=>{show(k);cv.classList.remove('fade')},300);pintarLista()});
 {const intro=$('intro');let abierto=false;const abrirRel=()=>{if(abierto)return;abierto=true;intro.classList.add('abierto');setTimeout(()=>{intro.classList.add('fuera');if(!store.get('bienvenida',false))mostrarBienv();else if(NAT&&!Android.tieneMusica()){mostrarBienv();verPaso(1)}else if(NAT&&!store.get('pidioBurbuja',false)&&(!Android.tieneBurbuja()||!Android.tieneUso())){store.set('pidioBurbuja',true);mostrarBienv();verPaso(Android.tieneBurbuja()?3:2)}},2300)};
   intro.addEventListener('click',abrirRel);setTimeout(abrirRel,1800);}
 const bienv=$('bienv'),pasos=[...bienv.querySelectorAll('.paso')];let paso=0;
