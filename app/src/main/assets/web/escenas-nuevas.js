@@ -197,11 +197,14 @@ tap(nx,ny){const L=this.L;for(let i=0;i<14;i++)this.bub.push({x:nx*L+rnd(-5,5),y
 
 /* ======================= 7. Fuegos artificiales ======================= */
 function textPts(txt,L){const [c,g]=mk(60,24);g.fillStyle='#fff';g.font='bold 18px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,30,13);const d=g.getImageData(0,0,60,24).data,pts=[];for(let y=0;y<24;y+=1)for(let x=0;x<60;x+=1)if(d[(y*60+x)*4+3]>140)pts.push([(x-30)/30,(y-12)/30]);return pts}
-const Fuegos={id:'fuegos',pal:{bg:'#e4dcf4',ac:'#a07ad8'},
+const Fuegos={id:'fuegos',fecha:['12-31','01-01','06-05','mes'],forzar:['12-31','01-01'],pal:{bg:'#e4dcf4',ac:'#a07ad8'},
 init(w,h){const [L,s]=setup(this,w);const [st,sg]=mk(L,L);dgrad(sg,0,0,L,L*.8,['#06061a','#0c0c2a','#16143c','#211c4e','#30265e']);
   const C=Math.round(L*.74);let x=0;this.win=[];while(x<L){const bw=Math.round(rnd(5,12)*s),bh=Math.round(rnd(.04,.14)*L);rc(sg,x,C-bh,bw,L,'#14122a');for(let wy=C-bh+2;wy<C-1;wy+=3)for(let wx=x+1;wx<x+bw-1;wx+=2)if(Math.random()<.2){px(sg,wx,wy,'#e8c070');this.win.push([wx,wy])}x+=bw}
   const G=Math.round(L*.84);for(let x2=0;x2<L;x2++){const y=ridgeY(x2,G,L*.02,.03,4);rc(sg,x2,y,1,L,'#1a1430')}this.G=G;
-  this.st=st;this.S=stars(50,L,L*.5);this.rk=[];this.pt=[];this.next=.5;this.flash=0;this.TXT=textPts('J♥A',L);this.hearts=[]},
+  this.st=st;this.S=stars(50,L,L*.5);this.rk=[];this.pt=[];this.next=.5;this.flash=0;this.TXT=textPts('J♥A',L);this.hearts=[];
+  const n=new Date(),md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  if(md==='06-05')this.msg='¡Feliz cumpleaños, Ale!';else if(md==='12-31')this.msg='¡Por un año más juntos!';else if(md==='01-01')this.msg='¡Feliz Año Nuevo, amor!';
+  else if(n.getDate()===11){const m=(n.getFullYear()-2026)*12+n.getMonth()-11;this.msg=m>0&&m%12===0?'¡Feliz aniversario, amor!':'¡Feliz mes, amor!'}else this.msg=''},
 launch(x,ty,kind){this.rk.push({x,y:this.L*.74,ty,vx:rnd(-3,3),kind:kind||pick(['circulo','circulo','anillo','corazon','sauce','circulo','letras']),c:pick(['#ff7fae','#ffd27a','#c9a6ff','#9fe8ff','#e2384e','#ffffff'])})},
 burst(r){const n=r.kind==='letras'?0:70,L=this.L,s=this.s;this.flash=1;
   if(r.kind==='corazon'){for(let i=0;i<60;i++){const q=i/60*6.283,hx_=16*Math.pow(Math.sin(q),3),hy_=-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q));this.pt.push({x:r.x,y:r.y,vx:hx_*2.2*s,vy:hy_*2.2*s,l:1.8,c:'#ff7fae',g:.3})}return}
@@ -214,7 +217,8 @@ draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s;gg.cl
   for(let i=this.pt.length-1;i>=0;i--){const p=this.pt[i];const dr=p.drag||.97;p.vx*=Math.pow(dr,dt*60);p.vy=p.vy*Math.pow(dr,dt*60)+p.g*12*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.55;if(p.l<=0){this.pt.splice(i,1);continue}const a=Math.min(1,p.l);g.globalAlpha=a;px(g,p.x,p.y,p.c);gg.globalAlpha=a;gg.fillStyle=p.c;gg.fillRect(p.x-1,p.y-1,3,3)}g.globalAlpha=1;gg.globalAlpha=1;
   for(const [x,y] of this.win)if(Math.sin(t*.5+x*3+y)>.97)px(g,x,y,'#3a3040');
   const G=this.G;g.drawImage(P.PAREJA_PIE,Math.round(L*.42),ridgeY(Math.round(L*.47),G,L*.02,.03,4)-25);g.drawImage(P.KITTY_BACK,Math.round(L*.57),ridgeY(Math.round(L*.6),G,L*.02,.03,4)-15);
-  heartsDraw(this,g,gg,dt);present(c,w,h,this.b,this.gl,1.1)},
+  heartsDraw(this,g,gg,dt);present(c,w,h,this.b,this.gl,1.1);
+  if(this.msg){const k=clamp((t-1)/2,0,1);c.save();c.globalAlpha=k*(.85+.15*Math.sin(t*2));c.textAlign='center';c.shadowColor='#ff8fc8';c.shadowBlur=16;c.fillStyle='#fff0f7';c.font=`600 ${(w*.095).toFixed(0)}px 'Dancing Script',cursive`;c.fillText(this.msg,w*.5,h*.2);c.restore()}},
 tap(nx,ny){const L=this.L;this.launch(nx*L,Math.min(ny*L,L*.6),pick(['corazon','letras','circulo','anillo']))}};
 
 /* ======================= 8. Escena del mes (cada 11) ======================= */

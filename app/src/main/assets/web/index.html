@@ -218,16 +218,17 @@ const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 
 function size(){const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(scene)scene.init(W,H)}
 const hoy=new Date(),md=`${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
-const okScene=sc=>!sc.fecha||(sc.fecha==='mes'?hoy.getDate()===11:sc.fecha===md)||window.PREVIEW_ESPECIALES;
+const okFecha=f=>f==='mes'?hoy.getDate()===11:f===md;
+const okScene=sc=>!sc.fecha||(Array.isArray(sc.fecha)?sc.fecha.some(okFecha):okFecha(sc.fecha))||window.PREVIEW_ESPECIALES;
 const NOMBRES={rosa:'Rosa de "te amo"',ascii:'Ramo de lirios',tejados:'Tejados de noche','prado-img':'Prado al atardecer',lago:'Lago y muelle',cuarto:'Cuarto con lluvia',cerezo:'Túnel de cerezos',geminis:'Géminis',hongos:'Bosque de hongos',playa:'Playa de noche',linternas:'Linternas flotantes',cumple:'Cumpleaños',aurora:'Aurora boreal',nieve:'Muñecos de nieve',mar:'Fondo del mar',fuegos:'Fuegos artificiales',mes:'Días juntos',neon:'Ciudad neón'};
 const store={get(k,d){try{const v=localStorage.getItem('ale_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ale_'+k,JSON.stringify(v))}catch(e){}}};
 let modo=store.get('modo','aleatorio'),fijo=store.get('fijo',null),bolsa=store.get('bolsa',[]);
 function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;
-  document.documentElement.style.setProperty('--bg',scene.pal.bg);document.documentElement.style.setProperty('--ac',scene.pal.ac);pintarLista()}
+  document.documentElement.style.setProperty('--bg',scene.pal.bg);document.documentElement.style.setProperty('--ac',scene.pal.ac);if(window.Android&&Android.colorFondo)Android.colorFondo(scene.pal.bg);pintarLista()}
 function siguienteAleatoria(){const ok=SCENES.map((sc,i)=>i).filter(i=>okScene(SCENES[i]));bolsa=bolsa.filter(id=>ok.some(i=>SCENES[i].id===id));
   if(!bolsa.length){bolsa=ok.map(i=>SCENES[i].id);for(let i=bolsa.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bolsa[i],bolsa[j]]=[bolsa[j],bolsa[i]]}if(lastScene>=0&&bolsa[0]===SCENES[lastScene].id&&bolsa.length>1)bolsa.push(bolsa.shift())}
   const id=bolsa.shift();store.set('bolsa',bolsa);return SCENES.findIndex(sc=>sc.id===id)}
-function setScene(){const forced=SCENES.findIndex(sc=>sc.fecha&&sc.fecha!=='mes'&&sc.fecha===md);let k;
+function setScene(){const forced=SCENES.findIndex(sc=>(sc.fecha&&sc.fecha!=='mes'&&sc.fecha===md)||(sc.forzar||[]).includes(md));let k;
   if(forced>=0&&lastScene!==forced)k=forced;else if(modo==='fijo'&&fijo&&SCENES.some(sc=>sc.id===fijo))k=SCENES.findIndex(sc=>sc.id===fijo);else k=siguienteAleatoria();show(k)}
 function pintarLista(){const ul=$('lista');if(!ul)return;$('mAle').setAttribute('aria-pressed',modo==='aleatorio');$('mFijo').setAttribute('aria-pressed',modo==='fijo');
   ul.innerHTML=SCENES.map((sc,i)=>`<li><button data-k="${i}" class="${i===lastScene?'cur':''}"><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>${NOMBRES[sc.id]||sc.id}${sc.fecha?'<em>especial</em>':''}${modo==='fijo'&&sc.id===fijo?'<b>fijo</b>':''}</span></button></li>`).join('')}

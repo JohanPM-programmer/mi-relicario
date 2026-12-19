@@ -1,6 +1,10 @@
 package com.johan.mirelicario
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +26,8 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : ComponentActivity() {
     companion object { @Volatile var visible = false }
     private lateinit var web: WebView
+    private lateinit var raiz: FrameLayout
+    private var colorActual = 0xFFFFF2F7.toInt()
     private var listo = false
     private val actualizador by lazy { Actualizador(this) { js(it) } }
 
@@ -29,6 +35,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
@@ -64,7 +75,7 @@ class MainActivity : ComponentActivity() {
             web.clearCache(true)
             prefs.edit().putInt("version", BuildConfig.VERSION_CODE).apply()
         }
-        val raiz = FrameLayout(this).apply {
+        raiz = FrameLayout(this).apply {
             setBackgroundColor(0xFFFFF2F7.toInt())
             addView(web)
         }
@@ -113,7 +124,30 @@ class MainActivity : ComponentActivity() {
         abrir(Intent(Intent.ACTION_VIEW, u))
     }
 
+    /** Pinta las franjas de arriba y abajo del mismo color que la escena (con el brillo
+     *  blanco que tiene la página arriba y abajo), con un cambio suave. */
+    private fun pintarFondo(hex: String) {
+        val nuevo = try { Color.parseColor(hex) } catch (e: Exception) { return }
+        if (nuevo == colorActual) return
+        ValueAnimator.ofArgb(colorActual, nuevo).apply {
+            duration = 1000
+            addUpdateListener {
+                val c = it.animatedValue as Int
+                raiz.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(conBlanco(c, 0.52f), c, conBlanco(c, 0.32f)))
+            }
+            start()
+        }
+        colorActual = nuevo
+    }
+
+    private fun conBlanco(c: Int, a: Float): Int = Color.rgb(
+        (Color.red(c) + (255 - Color.red(c)) * a).toInt(),
+        (Color.green(c) + (255 - Color.green(c)) * a).toInt(),
+        (Color.blue(c) + (255 - Color.blue(c)) * a).toInt())
+
     inner class Puente {
+        @JavascriptInterface fun colorFondo(hex: String) = runOnUiThread { pintarFondo(hex) }
         @JavascriptInterface fun playPausa() = Musica.playPausa()
         @JavascriptInterface fun siguiente() = Musica.siguiente()
         @JavascriptInterface fun anterior() = Musica.anterior()
