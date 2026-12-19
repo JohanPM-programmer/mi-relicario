@@ -51,7 +51,8 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 #upd small{display:block;color:#9a6a8a;font-weight:600}
 #upd button{min-height:42px;padding:8px 16px;border-radius:999px;background:#e86a9e;color:#fff;font-weight:800}
 
-#playlist{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:#ffffffb3;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 14px #3d23401a}
+#playlist.oculto{visibility:hidden;opacity:0}
+#playlist{transition:opacity .4s;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:#ffffffb3;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 4px 14px #3d23401a}
 .proto-n{margin:0;text-align:center;font-size:12px;color:var(--soft);font-weight:700}
 #anuncio{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(160deg,#ffd6e6,#e6d6ff);text-align:center;padding:20px}
 #anuncio.on{display:flex}
@@ -235,6 +236,16 @@ function showSong(){const s=SONGS[si];$('title').textContent=s.ad?'Anuncio':s.t;
 function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Reproducir');
   $('pico').innerHTML=v?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';}
 
+const FRASES=['{n} días juntos y contando','Mira, vamos {n} días de la mano','Feliz día {n} a tu lado','{n} días eligiéndote','Ya son {n} días, y quiero muchos más','Día {n} de nuestra historia','{n} días guardados en este relicario','{n} días contigo, mi persona favorita','Feliz {n} días juntos, amor','{n} días y cada uno me gusta más'];
+let ultFrase=-1;
+function frase(d){const h='\u00a0♥',n=new Date(),m=(n.getFullYear()-2026)*12+n.getMonth()-11;
+  if(d<=0)return'Hoy empieza nuestra historia'+h;
+  if(d===1)return'¡Nuestro primer día juntos!'+h;
+  if(n.getDate()===11&&m>=1)return(m%12===0?`¡Feliz ${m/12===1?'primer año':m/12+' años'}, amor!`:`¡Feliz ${m===1?'primer mes':m+' meses'}, amor!`)+h;
+  const esp={7:'¡Feliz primera semana, amor!',14:'¡Dos semanas juntos!',21:'¡Tres semanas de la mano!',50:'¡50 días juntos!',100:'¡100 días juntos, amor!',200:'¡200 días de nuestra historia!',500:'¡500 días juntos!'};
+  if(esp[d])return esp[d]+h;
+  let k;do{k=Math.random()*FRASES.length|0}while(k===ultFrase&&FRASES.length>1);ultFrase=k;
+  return FRASES[k].replace('{n}',d)+h}
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 
 $('play').addEventListener('click',()=>{if(NAT)Android.playPausa();setPlay(!playing)});
@@ -245,7 +256,7 @@ $('seek').addEventListener('input',e=>{pos=+e.target.value});$('seek').addEventL
 $('seek').parentElement.addEventListener('pointerdown',()=>{if(NAT&&$('seek').disabled&&!SONGS[si].ad&&SONGS[si].d>1)toast('Con Spotify gratis no se puede adelantar la canción')});
 $('back').addEventListener('click',()=>NAT?Android.abrirSpotify():toast('Aquí volvería a Spotify'));
 let lp,held=false;const hb=$('heart');
-hb.addEventListener('pointerdown',()=>{held=false;lp=setTimeout(()=>{held=true;const d0=new Date(2026,11,11),n=new Date(),d=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5);toast(`Juntos desde el 11 de diciembre · ${d} ${d===1?'día':'días'} ♥`)},600)});
+hb.addEventListener('pointerdown',()=>{held=false;lp=setTimeout(()=>{held=true;const d0=new Date(2026,11,11),n=new Date(),d=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5);toast(frase(d))},600)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,()=>clearTimeout(lp)));
 hb.addEventListener('click',()=>{if(held)return;hb.classList.add('pop');setTimeout(()=>hb.classList.remove('pop'),200)});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1);if(e.key===' '&&e.target===document.body){e.preventDefault();setPlay(!playing)}});
@@ -280,11 +291,11 @@ if(NAT){
   let clave=null,primera=true,urlUpd=false;
   window.relicario={
     actualizar(e){const s=SONGS[0];
-      if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);return}
+      if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);$('playlist').classList.remove('oculto');return}
       const k=e.titulo+'|'+e.artista;
       s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
       if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){cv.classList.add('fade');setTimeout(()=>{setScene();cv.classList.remove('fade')},450)}primera=false}
-      $('seek').disabled=s.ad||!e.puedeAdelantar},
+      $('seek').disabled=s.ad||!e.puedeAdelantar;$('playlist').classList.toggle('oculto',!!e.sonando)},
     alVolver(){[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
       try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
     hayVersion(tag){$('upd').classList.add('on')},

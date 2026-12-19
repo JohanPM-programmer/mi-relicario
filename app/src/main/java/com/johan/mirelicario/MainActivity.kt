@@ -16,7 +16,6 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
@@ -75,7 +74,6 @@ class MainActivity : ComponentActivity() {
             v.setPadding(barras.left, barras.top, barras.right, barras.bottom)
             WindowInsetsCompat.CONSUMED
         }
-        esconderBotones()
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         Musica.alCambiar = { runOnUiThread { enviarEstado() } }
     }
@@ -85,19 +83,6 @@ class MainActivity : ComponentActivity() {
         visible = true
         Musica.conectar(this)
         if (listo) js("window.relicario&&relicario.alVolver()")
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) esconderBotones()
-    }
-
-    /** Esconde los botones de atrás/inicio; aparecen deslizando desde abajo. */
-    private fun esconderBotones() {
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.navigationBars())
-        }
     }
 
     override fun onPause() {
