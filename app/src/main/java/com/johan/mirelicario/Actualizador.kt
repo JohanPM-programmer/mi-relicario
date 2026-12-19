@@ -16,6 +16,15 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
     private val api = "https://api.github.com/repos/JohanPM-programmer/mi-relicario/releases/latest"
     private var apkUrl: String? = null
     private var bajando = false
+    private var descargado = false
+
+    private fun instalar(f: File) {
+        Burbuja.pausadaHasta = System.currentTimeMillis() + 3 * 60_000L
+        val uri = FileProvider.getUriForFile(act, "${act.packageName}.archivos", f)
+        act.startActivity(Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 
     fun revisar() {
         thread {
@@ -46,6 +55,8 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
             return
         }
         if (bajando) return
+        val listo = File(File(act.cacheDir, "actualizaciones"), "MiRelicario.apk")
+        if (descargado && listo.exists()) { instalar(listo); return }
         bajando = true
         thread {
             try {
@@ -70,12 +81,9 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
                         }
                     }
                 }
-                Burbuja.pausadaHasta = System.currentTimeMillis() + 3 * 60_000L
-                val uri = FileProvider.getUriForFile(act, "${act.packageName}.archivos", f)
-                act.startActivity(Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                descargado = true
                 js("window.relicario&&relicario.progreso(100)")
+                instalar(f)
             } catch (e: Exception) {
                 js("window.relicario&&relicario.errorDescarga()")
             } finally {
