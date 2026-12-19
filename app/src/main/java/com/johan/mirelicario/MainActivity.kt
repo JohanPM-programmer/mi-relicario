@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -14,6 +15,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
@@ -26,6 +29,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
@@ -55,12 +59,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        setContentView(web)
-        ViewCompat.setOnApplyWindowInsetsListener(web) { v, ins ->
-            val b = ins.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            ins
+        // Si la app se actualizó, borra la memoria de pantallas viejas
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        if (prefs.getInt("version", -1) != BuildConfig.VERSION_CODE) {
+            web.clearCache(true)
+            prefs.edit().putInt("version", BuildConfig.VERSION_CODE).apply()
         }
+        val raiz = FrameLayout(this).apply {
+            setBackgroundColor(0xFFFFF2F7.toInt())
+            addView(web)
+        }
+        setContentView(raiz)
+        ViewCompat.setOnApplyWindowInsetsListener(raiz) { v, ins ->
+            val barras = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(barras.left, barras.top, barras.right, barras.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        esconderBotones()
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         Musica.alCambiar = { runOnUiThread { enviarEstado() } }
     }
@@ -70,6 +85,19 @@ class MainActivity : ComponentActivity() {
         visible = true
         Musica.conectar(this)
         if (listo) js("window.relicario&&relicario.alVolver()")
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) esconderBotones()
+    }
+
+    /** Esconde los botones de atrás/inicio; aparecen deslizando desde abajo. */
+    private fun esconderBotones() {
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.navigationBars())
+        }
     }
 
     override fun onPause() {

@@ -70,6 +70,7 @@ class Actualizador(private val act: Activity, private val js: (String) -> Unit) 
                         }
                     }
                 }
+                Burbuja.pausadaHasta = System.currentTimeMillis() + 3 * 60_000L
                 val uri = FileProvider.getUriForFile(act, "${act.packageName}.archivos", f)
                 act.startActivity(Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, "application/vnd.android.package-archive")

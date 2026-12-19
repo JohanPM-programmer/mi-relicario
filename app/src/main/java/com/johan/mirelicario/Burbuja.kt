@@ -25,6 +25,8 @@ import kotlin.math.abs
 class Burbuja(private val ctx: Context) {
     companion object {
         private const val SPOTIFY = "com.spotify.music"
+        /** Mientras se instala una actualización, la burbuja se esconde para no estorbar. */
+        @Volatile var pausadaHasta = 0L
 
         fun tienePermisoVentana(ctx: Context) = Settings.canDrawOverlays(ctx)
 
@@ -54,7 +56,7 @@ class Burbuja(private val ctx: Context) {
                 if (Musica.haySpotify() && tienePermisoVentana(ctx)) {
                     espera = 800L
                     actualizarAlFrente()
-                    if (alFrente == SPOTIFY && !MainActivity.visible) mostrar() else ocultar()
+                    if (alFrente == SPOTIFY && !MainActivity.visible && System.currentTimeMillis() > pausadaHasta) mostrar() else ocultar()
                 } else ocultar()
             } catch (_: Exception) {}
             h.postDelayed(this, espera)
