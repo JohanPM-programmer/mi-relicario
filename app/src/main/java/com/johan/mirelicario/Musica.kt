@@ -28,6 +28,8 @@ object Musica {
 
     private val sesiones = MediaSessionManager.OnActiveSessionsChangedListener { lista -> elegir(lista) }
 
+    fun haySpotify(): Boolean = control != null
+
     fun tienePermiso(ctx: Context): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
 
@@ -94,7 +96,9 @@ object Musica {
         o.put("pos", pos)
         o.put("sonando", sonando)
         o.put("anuncio", esAnuncio(titulo, artista, dur))
-        o.put("puedeSaltar", ((ps?.actions ?: 0L) and PlaybackState.ACTION_SKIP_TO_NEXT) != 0L)
+        val acc = ps?.actions ?: 0L
+        o.put("puedeSaltar", (acc and PlaybackState.ACTION_SKIP_TO_NEXT) != 0L)
+        o.put("puedeAdelantar", (acc and PlaybackState.ACTION_SEEK_TO) != 0L)
         return o.toString()
     }
 

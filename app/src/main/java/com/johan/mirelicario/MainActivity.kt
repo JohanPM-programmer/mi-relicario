@@ -16,9 +16,9 @@ import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
-import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    companion object { @Volatile var visible = false }
     private lateinit var web: WebView
     private var listo = false
     private val actualizador by lazy { Actualizador(this) { js(it) } }
@@ -67,8 +67,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        visible = true
         Musica.conectar(this)
         if (listo) js("window.relicario&&relicario.alVolver()")
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -101,6 +107,8 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun irA(ms: Double) = Musica.irA(ms.toLong())
         @JavascriptInterface fun estado(): String = Musica.estado()
         @JavascriptInterface fun tieneMusica(): Boolean = Musica.tienePermiso(this@MainActivity)
+        @JavascriptInterface fun tieneBurbuja(): Boolean = Burbuja.tienePermisoVentana(this@MainActivity)
+        @JavascriptInterface fun tieneUso(): Boolean = Burbuja.tienePermisoUso(this@MainActivity)
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
         @JavascriptInterface fun abrirUrl(url: String) = abrirEnlace(url)
         @JavascriptInterface fun actualizar() = actualizador.descargar()
@@ -114,6 +122,8 @@ class MainActivity : ComponentActivity() {
             val pkg = Uri.parse("package:$packageName")
             when (tipo) {
                 "musica" -> abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                "burbuja" -> abrir(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
+                "uso" -> abrir(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                 "app" -> abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
                 "bateria" -> if (!abrir(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)))
                     abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
