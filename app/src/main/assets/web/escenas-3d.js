@@ -94,6 +94,11 @@ draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const n=
     const m=j>rev-12?1.6:1.15;c.globalAlpha=Math.min(1,.35+a);c.fillStyle=`rgb(${Math.min(255,d[k]*m)|0},${Math.min(255,d[k+1]*m)|0},${Math.min(255,d[k+2]*m)|0})`;c.fillText(ch,(x+.5)*cell,(y+.5)*cell)}
   c.globalAlpha=1;
   let cnt=0;for(const [pos] of this.order){if(pos<rev)cnt++;else break}
+  /* cuando la rosa está completa, se desprenden palabras que caen como pétalos */
+  this.caen=this.caen||[];if(rev>=N-1&&this.caen.length<6&&Math.random()<dt*.4)this.caen.push({f:FRASES[rnd(0,FRASES.length)|0],x:w*(.5+rnd(-.17,.17)),y:h*rnd(.2,.36),vy:rnd(.05,.09)*h,ph:rnd(0,6),r:rnd(-.4,.4),a:0});
+  c.save();c.textAlign='center';c.textBaseline='middle';for(let i=this.caen.length-1;i>=0;i--){const p=this.caen[i];p.y+=p.vy*dt;p.a=Math.min(1,p.a+dt*1.5);p.r+=Math.sin(t*1.3+p.ph)*dt*.6;
+    const x=p.x+Math.sin(t*1.1+p.ph)*w*.04,fade=clamp((h*.96-p.y)/(h*.15),0,1);if(p.y>h*.98){this.caen.splice(i,1);continue}
+    c.save();c.translate(x,p.y);c.rotate(p.r);c.globalAlpha=p.a*fade*.8;c.font=`700 ${(w*.028).toFixed(1)}px Nunito,sans-serif`;c.shadowColor='#ff6fa8';c.shadowBlur=w*.02;c.fillStyle='#ffd3e6';c.fillText(p.f,0,0);c.restore()}c.restore();
   const total=Math.round(cnt*1.0);c.font=`700 ${(w*.034).toFixed(1)}px Nunito,sans-serif`;c.fillStyle='rgba(255,220,236,.9)';c.fillText(`"te amo", escrito ${total.toLocaleString('es')} veces`,w/2,h*.95)}};
 
 /* ======================= Ramo 3D con luz suave: lirios rosados (favoritos de Ale), rosa roja y rosa lila ======================= */

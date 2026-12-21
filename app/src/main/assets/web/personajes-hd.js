@@ -76,8 +76,9 @@ function lado(her,f,ang){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],s
     return 0},OL)}
 
 /* ===================== De espaldas, 13x25 ===================== */
-function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][f],sw=[1,0,-1,0][f];
+function espaldas(her,f,brazo){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][f],sw=[1,0,-1,0][f];
   return spr(13,25,(x,y)=>{
+    if(brazo){if(inE(x,y,12.3,4.2,.7,.7))return SK;if(seg(x,y,10.4,12.6,12.2,5,.72))return x>11.4?c.top2:c.top}
     if(her&&(inE(x,y,5.4,1.9,1.15,.85)||inE(x,y,7.6,1.9,1.15,.85)))return inE(x,y,6.5,1.95,.5,.5)?'#e05a8a':'#ff7fae';
     if(her&&(seg(x,y,1.6,6.6,2.3,6.6,.2)||seg(x,y,10.7,6.6,11.4,6.6,.2)))return GL;
     const cab=inE(x,y,6.5,6.5,4.7,4.9);
@@ -86,7 +87,7 @@ function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][
     if(her&&(cab||(y>6&&y<16.6+.6*Math.sin(x*2.4)&&Math.abs(x-6.5)<4-Math.max(0,y-13)*.25)))return peloA(x,y,8.6);
     if((Y=>Y)(0)===0&&(inE(x,y,1.7,7.6,.6,.9)||inE(x,y,11.3,7.6,.6,.9)))return SK;
     if(x>=5.6&&x<7.4&&y>=11&&y<12.4)return SK2;
-    for(const [ax,s] of [[1.7,1],[10.1,-1]]){const xx=ax+s*sw*.3;if(y>=12.2&&y<17.2&&x>=xx&&x<xx+1.3)return y>=16.4?SK:(her?c.top:c.top2)}
+    for(const [ax,s] of [[1.7,1],[10.1,-1]]){if(brazo&&s<0)continue;const xx=ax+s*sw*.3;if(y>=12.2&&y<17.2&&x>=xx&&x<xx+1.3)return y>=16.4?SK:(her?c.top:c.top2)}
     if(her){if(y>=11.6&&y<19.6){const hw=2.8+(y-11.6)*.4;if(Math.abs(x-6.5)<=hw)return (y>19||Math.abs(x-6.5)>hw-.7)?c.top2:((fr(x*1.1)<.16&&y>12.8?c.top3:c.top))}}
     else if(y>=11.6&&y<18.6&&x>=3.1&&x<9.9){if(inE(x,y,6.5,12.6,3,1.5))return inE(x,y,6.5,12.4,2.1,.9)?'#9a2232':c.top2;return (y>18||x<3.8||x>9.2)?c.top2:c.top}
     for(let i=0;i<2;i++){const by=her?19.6:18.6,lx=i?6.9:4.2,end=23-lift[i];if(y>=by&&y<end&&x>=lx&&x<lx+(her?2:1.85))return i?c.pants:c.pants2;
@@ -94,7 +95,8 @@ function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][
     return 0},OL)}
 
 /* ===================== Sentados de espaldas abrazados, 27x19 ===================== */
-const PAREJA_HD=spr(27,19,(x,y)=>{
+function parejaHD(senala){return spr(27,19,(x,y)=>{
+  if(senala){if(inE(x,y,13.6,1.2,.75,.75))return SK;if(seg(x,y,11.2,10.4,13.3,2.2,.75))return x>12.4?'#b5283c':'#e2384e'}
   if(inE(x,y,16.6,2,1,.75)||inE(x,y,18.6,2,1,.75))return inE(x,y,17.6,2.05,.45,.45)?'#e05a8a':'#ff7fae';
   if(seg(x,y,12.9,6.3,13.4,6.3,.2)||seg(x,y,21.4,6.3,21.9,6.3,.2))return GL;
   if(inE(x,y,7.6,5,4.4,4.6)&&y>8.7&&Math.abs(x-7.6)<1.2)return SK2;
@@ -106,7 +108,8 @@ const PAREJA_HD=spr(27,19,(x,y)=>{
   if(inE(x,y,21.2,11.6,.7,.7))return SK;
   if(inE(x,y,18,15.6,5.6,4.6)&&y<18.6)return y>=17.4?'#f08cb4':(fr(x*1.1)<.16?'#ffd6e5':'#ffb6d0');
   if(inE(x,y,7.8,14.6,6,6)&&y>9&&y<18.6){if(inE(x,y,7.8,10.8,2.8,1.4))return '#9a2232';return (y>=17.4||x<3.6)?'#b5283c':'#e2384e'}
-  return 0},OL);
+  return 0},OL)}
+const PAREJA_HD=parejaHD(false);
 
 /* ===================== Kitty ===================== */
 const W='#fbf7f1',W2='#e6ddd2',W3='#d6cabd',O='#f0a058',O2='#d4833f',O3='#f7bf86',B='#3a3035',B2='#252024',T='#a8937f',T2='#5e4d42',T3='#8a7666',T4='#c2ae98',EY='#c9d64e',EY2='#a3b63a',NO='#f2a2b0',KO='#2a1e24';
@@ -191,6 +194,9 @@ function vacio(w,h){const c=document.createElement('canvas');c.width=w;c.height=
 function pose(her,ang,izq){const hi=lado(her,1,ang);return pegar(vacio(15,27),izq?voltear(hi):hi)}
 const mano=(ang,izq)=>{const x=1+6.6+Math.sin(ang)*4.6,y=1+12.9+Math.cos(ang)*4.6;return [izq?15-x:x,y]};
 const POSES={J_OFRECE:pose(false,1.62),J_OFRECE_MANO:mano(1.62),A_MANO_L:pose(true,1.95,true),A_MANO_L_MANO:mano(1.95,true),
-  J_SENT_BRAZO:pegar(vacio(15,21),sentado(false,0,true)),J_SENT_BRAZO_MANO:[1+11.2,1+1.6]};
+  J_SENT_BRAZO:pegar(vacio(15,21),sentado(false,0,true)),J_SENT_BRAZO_MANO:[1+11.2,1+1.6],
+  PAREJA_SENALA:pegar(vacio(29,21),parejaHD(true)),A_B_SENALA:pegar(vacio(15,27),espaldas(true,1,true)),A_B_SENALA_MANO:[1+12.3,1+4.2],
+  J_LANZA:pose(false,3.75),J_TIRA:pose(false,1.75),A_LANZA_L:pose(true,3.75,true),A_TIRA_L:pose(true,1.75,true),
+  J_LANZA_MANO:mano(3.75),J_TIRA_MANO:mano(1.75),A_LANZA_L_MANO:mano(3.75,true),A_TIRA_L_MANO:mano(1.75,true)};
 window.PJHD={lado,espaldas,sentado,POSES};
 })();

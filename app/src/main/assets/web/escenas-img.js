@@ -94,7 +94,13 @@ draw(c,w,h,t){const dt=dtOf(this,t),g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);
   gg.globalAlpha=.5+.2*Math.sin(t*.8);gg.drawImage(this.mask,0,0);gg.globalAlpha=1;
   BULBS.forEach(([x,y],i)=>{const a=.6+.4*Math.sin(t*2.2+i*1.3);gg.globalAlpha=a;gg.fillStyle=['#ffd27a','#ffb0d0','#ffe6a0'][i%3];gg.fillRect(x-2,y-2,5,5)});gg.globalAlpha=1;
   this.sm+=dt;if(this.sm>.4){this.sm=0;this.smoke.push({x:24+rnd(-3,3),y:80,a:1})}for(let i=this.smoke.length-1;i>=0;i--){const s=this.smoke[i];s.y-=dt*5;s.x+=dt*2+Math.sin(s.y*.2)*.1;s.a-=dt*.3;if(s.a<=0){this.smoke.splice(i,1);continue}g.globalAlpha=s.a*.4;g.fillStyle='#d9c8ec';g.fillRect(s.x,s.y,s.a>.6?1:2,s.a>.6?1:2)}g.globalAlpha=1;
-  const R=163;g.drawImage(PAREJA,112,R-20);if(this.t0==null)this.t0=t;const tau=(t-this.t0)%30,ph=tau/10|0,u=tau%10;
+  const R=163;if(this.t0==null)this.t0=t;
+  {const cy=(t-this.t0)%18,PO=window.PJHD&&PJHD.POSES,senala=PO&&cy>=4&&cy<7.5;g.drawImage(senala?PO.PAREJA_SENALA:PAREJA,112,R-20);
+    if(cy>=3.6&&cy<5.4){const q=(cy-3.6)/1.8,x=196-150*q,y=8+40*q;for(let i=0;i<18;i++){g.globalAlpha=(1-i/18)*clamp((5.4-cy)*2,0,1);px(g,x+i*1.6,y-i*.43,'#fffaf0')}g.globalAlpha=1;gg.fillStyle='#fff6e0';gg.fillRect(x-1,y-1,3,3)}
+    if(cy>=5.6&&cy<9.5){if(Math.random()<dt*7){this.chis=this.chis||[];this.chis.push({x:131+rnd(-4,4),y:R-22,a:1,v:rnd(5,10)})}}
+    if(cy>=7&&cy<9&&Math.random()<dt*1.5)this.hearts.push({x:124,y:R-28,a:1});
+    for(let i=(this.chis||[]).length-1;i>=0;i--){const c2=this.chis[i];c2.y-=dt*c2.v;c2.x+=Math.sin(c2.y*.5)*.15;c2.a-=dt*.5;if(c2.a<=0){this.chis.splice(i,1);continue}
+      g.globalAlpha=c2.a;px(g,c2.x,c2.y,'#fff3b0');px(g,c2.x-1,c2.y,'#ffe98a');px(g,c2.x+1,c2.y,'#ffe98a');px(g,c2.x,c2.y-1,'#ffe98a');px(g,c2.x,c2.y+1,'#ffe98a');gg.globalAlpha=c2.a;gg.fillStyle='#fff0a0';gg.fillRect(c2.x-1,c2.y-1,3,3);g.globalAlpha=1;gg.globalAlpha=1}}const tau=(t-this.t0)%30,ph=tau/10|0,u=tau%10;
   if(ph===0){/* persigue una polilla */const mx=Math.min(100,-10+u*16),my=148+Math.sin(u*5)*4-(u>6?(u-6)*25:0);px(g,mx,my,'#fff4d6');px(g,mx-1,my-((t*10|0)%2),'#e8dcc8');px(g,mx+1,my-((t*10|0)%2),'#e8dcc8');gg.fillStyle='#fff0c8';gg.fillRect(mx-1,my-1,3,3);
     if(u<6){const kx=Math.min(84,-34+u*20);g.drawImage(KITTY[(t*10|0)%4],Math.round(kx),R-18)}
     else if(u<7){const k=u-6,kx=84+k*8,ky=R-18-Math.sin(k*Math.PI)*16;g.save();g.translate(kx+13,ky+9);g.rotate(-.5+k);g.drawImage(KITTY[0],-13,-9);g.restore()}
