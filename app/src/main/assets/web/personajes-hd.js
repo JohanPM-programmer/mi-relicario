@@ -21,7 +21,7 @@ const C={J:{top:'#e2384e',top2:'#b5283c',top3:'#ff7484',pants:'#383d72',pants2:'
          A:{top:'#ffb6d0',top2:'#f08cb4',top3:'#ffd6e5',pants:'#aac6ec',pants2:'#8ca9d8',pants3:'#c4d8f4',shoe:'#fff6fa',sole:'#e8cfdc',acc:'#ff86b2'}};
 
 /* ===================== De perfil (mirando a la derecha), 13x25 ===================== */
-function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1,0,-1,0][f]*.42;
+function lado(her,f,ang){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=ang!=null?ang:[1,0,-1,0][f]*.42,larg=ang!=null?4.6:4.2;
   return spr(13,25,(x,y)=>{
     const enCabeza=inE(x,y,6.6,6.8,4.6,4.9)||inE(x,y,11.1,8.4,.6,.75);
     /* --- cara --- */
@@ -58,9 +58,9 @@ function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1
     if(her&&y>=12.35&&y<12.62&&x>=5.9&&x<8.2)return GOLD;
     if(her&&inE(x,y,7.7,13.35,.42,.42)&&!inE(x,y,7.7,13.35,.2,.2))return GOLD;
     /* brazo delantero que se balancea */
-    const hx=6.6+Math.sin(sw)*4.2,hy=12.9+Math.cos(sw)*4.2;
-    if(inE(x,y,hx,hy,.62,.62))return SK;
-    if(seg(x,y,6.6,13,hx,hy-.4,.72))return x<6.4?c.top2:(her&&fr((x+y)*1.4)<.25?c.top3:c.top);
+    const hx=6.6+Math.sin(sw)*larg,hy=12.9+Math.cos(sw)*larg;
+    if(inE(x,y,hx,hy,.66,.66))return SK;
+    if(seg(x,y,6.6,13,hx-Math.sin(sw)*.5,hy-Math.cos(sw)*.5,.72))return x<6.4?c.top2:(her&&fr((x+y)*1.4)<.25?c.top3:c.top);
     /* cuerpo */
     if(her){if(y>=12&&y<17.6){const hw=2.75+(y-12)*.24;if(Math.abs(x-6.5)<=hw){if(y>17)return c.top2;if(x<4.3)return c.top2;return (fr(x*1.1)<.16&&y>12.8?c.top3:c.top)}}}
     else if(y>=12&&y<18.7&&x>=3.2&&x<9.8){
@@ -173,7 +173,7 @@ comp(PJ.PAREJA_PIE,[{img:PJ.JOHAN_B[1],x:0,y:0},{img:PJ.ALE_B[1],x:10,y:1},{c:SK
 PJ.BAILE.forEach((s,k)=>comp(s,[{img:PJ.JOHAN[1],x:0,y:k},{img:PJ.ALE_L[1],x:10,y:1-k},{c:SK,r:[10,13+k,4,1]},{c:'#b5283c',r:[8,13+k,2,1]},{c:'#f08cb4',r:[14,13+k,2,1]}]));
 comp(PJ.ABRAZO,[{img:PJ.JOHAN[1],x:0,y:0},{img:PJ.ALE_L[1],x:8,y:0},{c:'#b5283c',r:[11,14,4,2]},{c:SK,r:[15,14,1,2]},{c:'#f08cb4',r:[9,15,3,2]}]);
 /* sentado de espaldas (para ventanas, bancas): 13x19 */
-function sentado(her,lean){const c=her?C.A:C.J,hcx=6.5-(her?lean*1.6:0),hcy=5.4+(her?lean*.9:0);
+function sentado(her,lean,brazo){const c=her?C.A:C.J,hcx=6.5-(her?lean*1.6:0),hcy=5.4+(her?lean*.9:0);
   return spr(13,19,(x,y)=>{
     if(her&&(inE(x,y,hcx-1.1,.9,1.05,.78)||inE(x,y,hcx+1.1,.9,1.05,.78)))return inE(x,y,hcx,.95,.45,.45)?'#e05a8a':'#ff7fae';
     if(her&&(seg(x,y,hcx-4.9,5.6,hcx-4.3,5.6,.2)||seg(x,y,hcx+4.3,5.6,hcx+4.9,5.6,.2)))return GL;
@@ -181,9 +181,16 @@ function sentado(her,lean){const c=her?C.A:C.J,hcx=6.5-(her?lean*1.6:0),hcy=5.4+
     if(!her&&cab&&y>9.1&&Math.abs(x-6.5)<1.2)return SK2;
     if(!her&&(cab||inE(x,y,7.1,1.3,4.2,1.5)))return peloJ(x,y,6.5);
     if(her&&(cab||(y>5&&y<15.4+.5*Math.sin(x*2.4)&&Math.abs(x-hcx-.2)<4-Math.max(0,y-11)*.25)))return peloA(x,y,hcx+2);
+    if(brazo){if(inE(x,y,11.2,1.6,.7,.7))return SK;if(seg(x,y,9.4,11,11.1,2.4,.75))return x>10.4?c.top2:c.top}
     if(inE(x,y,hcx-4.7,6.4,.55,.85)||inE(x,y,hcx+4.7,6.4,.55,.85))return SK;
     if(y>=10.4&&y<18){const hw=her?2.9+(y-10.4)*.3:3.4;if(Math.abs(x-6.5)<=hw){if(!her&&inE(x,y,6.5,11.2,2.8,1.4))return inE(x,y,6.5,11,1.9,.8)?'#9a2232':c.top2;return (y>=17.2||Math.abs(x-6.5)>hw-.7)?c.top2:(her&&fr(x*1.1)<.16?c.top3:c.top)}}
     if(y>=18&&Math.abs(x-6.5)<4)return her?c.pants2:c.pants2;
     return 0},OL)}
-window.PJHD={lado,espaldas,sentado};
+/* poses con brazo: devuelven un sprite listo (tamaño lógico 15x27 o 15x21) con su versión HD */
+function vacio(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function pose(her,ang,izq){const hi=lado(her,1,ang);return pegar(vacio(15,27),izq?voltear(hi):hi)}
+const mano=(ang,izq)=>{const x=1+6.6+Math.sin(ang)*4.6,y=1+12.9+Math.cos(ang)*4.6;return [izq?15-x:x,y]};
+const POSES={J_OFRECE:pose(false,1.62),J_OFRECE_MANO:mano(1.62),A_MANO_L:pose(true,1.95,true),A_MANO_L_MANO:mano(1.95,true),
+  J_SENT_BRAZO:pegar(vacio(15,21),sentado(false,0,true)),J_SENT_BRAZO_MANO:[1+11.2,1+1.6]};
+window.PJHD={lado,espaldas,sentado,POSES};
 })();

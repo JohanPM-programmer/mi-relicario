@@ -81,7 +81,8 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   /* ---- personajes (la parte de abajo queda dentro del bote) ---- */
   const fase=(tc*.45)%1,golpe=remar?(vuelta?1-fase:fase):.5,dentro=remar&&fase<.55;
   arriba(g,P.JOHAN[remar?((tc*4|0)%2?1:3):1],jx,rim-19,21);
-  arriba(g,P.ALE_L[1],ax,rim-19,21);
+  const toca=lp>=14&&lp<23,mano=toca?ease(clamp((lp-14)/1.2,0,1))*clamp((23-lp)/1,0,1):0,PO=window.PJHD.POSES;
+  arriba(g,mano>.5?PO.A_MANO_L:P.ALE_L[1],ax,rim-19,21);
   const kp=tc%36,dormida=kp>=20;
   if(!dormida)arriba(g,P.KITTY_SIT,kx,rim-15,16);
   else{arriba(g,P.KITTY_SLEEP,kx-3,rim-10,11);if((t*.6%2)<1.2){g.globalAlpha=.7;g.fillStyle='#fff';g.font='5px Nunito';g.fillText('z',kx+10+(t*.6%2)*3,rim-13-(t*.6%2)*5);g.globalAlpha=1}}
@@ -92,11 +93,8 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   g.lineCap='round';g.strokeStyle='#d6ad78';g.lineWidth=1;g.beginPath();g.moveTo(hxJ,hyJ);g.lineTo(ox,oy);g.stroke();
   g.fillStyle='#b88a5a';g.beginPath();g.ellipse(ox,oy,2.3,1,Math.atan2(oy-hyJ,ox-hxJ),0,7);g.fill();
   g.fillStyle=SK;g.beginPath();g.arc(hxJ,hyJ,.9,0,7);g.fill();
-  const toca=lp>=14&&lp<23,mano=toca?ease(clamp((lp-14)/1.2,0,1))*clamp((23-lp)/1,0,1):0;
-  if(mano>0){const sx=ax+5,sy=rim-7,hx=ax+3.5-mano*4.2,hy=sy-mano*3.2;
-    g.strokeStyle='#f08cb4';g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy);g.lineTo((sx+hx)/2,(sy+hy)/2);g.stroke();
-    g.strokeStyle=SK;g.lineWidth=1.2;g.beginPath();g.moveTo((sx+hx)/2,(sy+hy)/2);g.lineTo(hx,hy);g.stroke();
-    if(lp>16.5){const fk=clamp((lp-16.5)/2.5,0,1),fx=hx+(1-fk)*14+Math.sin(t*3)*(1-fk)*3,fy=hy-2.5-(1-fk)*16+Math.cos(t*2.6)*(1-fk)*2,a=.6+.4*Math.sin(t*5);
+  if(mano>.5){const [mx,my]=PO.A_MANO_L_MANO,hx=Math.round(ax)+mx,hy=Math.round(rim-19)+my;
+    if(lp>16.5){const fk=clamp((lp-16.5)/2.5,0,1),fx=hx+(1-fk)*14+Math.sin(t*3)*(1-fk)*3,fy=hy-1.5-(1-fk)*16+Math.cos(t*2.6)*(1-fk)*2,a=.6+.4*Math.sin(t*5);
       px(g,fx,fy,'#fff7b0');gg.globalAlpha=a;gg.fillStyle='#fff08a';gg.fillRect(fx-1.5,fy-1.5,4,4);gg.globalAlpha=1}}
   if(lp>23&&lp<30&&Math.random()<dt*1.6)this.hearts.push({x:rnd(jx+10,ax+2),y:rim-20,a:1});
   if(!dormida&&kp>=14){const s2=kp-14,dip=s2<2.2?Math.sin(clamp(s2/2.2,0,1)*Math.PI):0;

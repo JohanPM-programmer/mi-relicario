@@ -59,10 +59,11 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
       if(flor){this.flor(g,gg,x+6*k-1.6*k,yy+k-24.2*k,k)}g.globalAlpha=1;
       if(lp<10&&Math.random()<dt*2)this.pet.push({...this.petalo(),x:x+rnd(-10,10),y:yy-30*k,v:4})}
     else{const gira=lp>=14.2&&lp<16.6,sal=gira?Math.abs(Math.sin((lp-14.2)/2.4*Math.PI*2))*3*k:0;
-      dibE(g,P.JOHAN[1],x-7*k,yy,k);
+      const PO=window.PJHD.POSES,ofrece=lp>=10.6&&lp<12.8,jsp=ofrece?PO.J_OFRECE:P.JOHAN[1];dibE(g,jsp,x-7*k,yy,k);
       const fA=gira?[P.ALE_L[1],P.ALE_B[1],P.ALE[1],P.ALE_B[1]][((lp-14.2)*3.4|0)%4]:P.ALE_L[1];dibE(g,fA,x+6*k,yy-sal,k);
-      if(lp>=11&&lp<12.8){const q=clamp((lp-11)/1.2,0,1),sx=x-2*k,sy=yy-14*k,hx=sx+q*5*k,hy=sy-q*6*k;g.lineCap='round';g.strokeStyle='#e2384e';g.lineWidth=1.4*k;g.beginPath();g.moveTo(sx,sy);g.lineTo(hx,hy);g.stroke();
-        g.fillStyle=SK;g.beginPath();g.arc(hx,hy,.8*k,0,7);g.fill();this.flor(g,gg,hx+.6*k,hy-.8*k,k)}
+      if(ofrece){const [mx,my]=PO.J_OFRECE_MANO,hx=x-7*k-7.5*k+mx*k,hy=yy-27*k+my*k,dest=[x+6*k-.4*k,yy-23.4*k],q=clamp((lp-12)/.6,0,1),
+          fx=hx+(dest[0]-hx)*ease(q),fy=hy-1.2*k+(dest[1]-hy+1.2*k)*ease(q)-Math.sin(q*Math.PI)*4*k;this.flor(g,gg,fx,fy,k);
+        if(q>0&&q<1&&Math.random()<.5)this.extra.push({x:fx+rnd(-1,1),y:fy,a:.6})}
       if(flor)this.flor(g,gg,x+6*k+(fA===P.ALE_L[1]?.4:fA===P.ALE[1]?-.4:0)*k,yy-sal-23.4*k,k);
       if(lp>14&&lp<20&&Math.random()<dt*3)this.hearts.push({x:x+rnd(-6,8)*k,y:yy-30*k,a:1})}
     this.pos=[x,yy-14*k,k]}else this.pos=null;
@@ -75,7 +76,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   for(let i=this.pet.length-1;i>=0;i--){const p=this.pet[i];p.y+=p.v*dt*.6;p.x+=(Math.sin(t*.9+p.p)*4+(this.rafaga>0?28:3))*dt;p.r+=dt*2.4;
     if(p.y>205||p.x>215){if(this.pet.length>46)this.pet.splice(i,1);else Object.assign(p,this.petalo());continue}
     g.fillStyle=p.c;const a=Math.abs(Math.sin(p.r));g.fillRect(p.x,p.y,p.w*(.4+a),p.w*.7)}
-  for(let i=this.extra.length-1;i>=0;i--){const e=this.extra[i];e.a-=dt*.5;e.y-=dt*5;e.x+=Math.sin(e.y*.4)*.1;if(e.a<=0){this.extra.splice(i,1);continue}if(e.nota){g.globalAlpha=e.a;g.fillStyle='#b04a7c';g.fillRect(e.x,e.y,.6,2.4);g.fillRect(e.x-1,e.y+2,1.6,1);g.globalAlpha=1}}
+  for(let i=this.extra.length-1;i>=0;i--){const e=this.extra[i];e.a-=dt*.5;e.y-=dt*5;e.x+=Math.sin(e.y*.4)*.1;if(e.a<=0){this.extra.splice(i,1);continue}if(e.nota){g.globalAlpha=e.a;g.fillStyle='#b04a7c';g.fillRect(e.x,e.y,.6,2.4);g.fillRect(e.x-1,e.y+2,1.6,1);g.globalAlpha=1}else{g.globalAlpha=e.a;px(g,e.x,e.y,'#fffbe0');gg.globalAlpha=e.a*.6;gg.fillStyle='#fff3c8';gg.fillRect(e.x-1,e.y-1,3,3);g.globalAlpha=1;gg.globalAlpha=1}}
   for(let i=this.hearts.length-1;i>=0;i--){const hh=this.hearts[i];hh.y-=dt*(hh.v||7);hh.x+=Math.sin(hh.y*.3)*.12;hh.a-=dt*.4;if(hh.a<=0){this.hearts.splice(i,1);continue}
     g.globalAlpha=Math.min(1,hh.a*1.4);g.drawImage(P.HEART,Math.round(hh.x-3),Math.round(hh.y-3));gg.globalAlpha=hh.a*.5;gg.fillStyle='#ff6f9f';gg.fillRect(hh.x-2,hh.y-2,5,4);g.globalAlpha=1;gg.globalAlpha=1}
   present(c,w,h,this.b,this.gl,.7)},

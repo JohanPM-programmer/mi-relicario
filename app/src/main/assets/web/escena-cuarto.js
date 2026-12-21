@@ -84,7 +84,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
 
   /* ---- vidrio empañado y corazón ---- */
   const sentados=tc>=8.6,lp=sentados?(tc-8.6)%30:0,vuelta=sentados?Math.floor((tc-8.6)/30):0;
-  const HP=[[71,96],[62,97],[78,95]][vuelta%3];
+  const HP=[[77,99],[77,99],[77,99]][vuelta%3];
   if(sentados&&lp>=13){const k=clamp((lp-13)/1.5,0,1)*clamp((30-lp)/2.5,0,1);
     const grd=g.createRadialGradient(HP[0],HP[1],1,HP[0],HP[1],11);grd.addColorStop(0,`rgba(240,236,250,${.42*k})`);grd.addColorStop(1,'rgba(240,236,250,0)');g.fillStyle=grd;g.fillRect(HP[0]-12,HP[1]-12,24,24);
     const pr=clamp((lp-14.5)/3.5,0,1),n=Math.floor(pr*60);
@@ -104,12 +104,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     else{const k=(tc-5.4)/3.2,y=172-(172-124)*k,fr=(t*5|0)%4;g.drawImage(P.JOHAN_B[fr],63,Math.round(y-25));g.drawImage(P.ALE_B[(fr+2)%4],76,Math.round(y-25))}
   }else{
     const lean=(lp>5&&lp<13)||(lp>21&&lp<28.5),dib=lp>=13.6&&lp<18.4;
-    g.drawImage(J_SIT,64,102);g.drawImage(lean?A_LEAN:A_SIT,76,102);
-    if(dib){/* brazo de Johan levantado, de tamaño real: hombro -> codo -> mano en el corazón */
-      const k=(Math.sin(t*8)+1)/2,hx=HP[0]+1.5+Math.cos(t*6)*1.4,hy=HP[1]+3+k*1.2,sx=67.5,sy=111,ex=(sx+hx)/2-2.2,ey=(sy+hy)/2+1;
-      g.lineCap='round';g.strokeStyle='#b5283c';g.lineWidth=1.7;g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();
-      g.strokeStyle='#e2384e';g.lineWidth=1.4;g.beginPath();g.moveTo(ex,ey);g.lineTo(hx,hy+1.4);g.stroke();
-      g.fillStyle='#efbc98';g.beginPath();g.arc(hx,hy,.95,0,7);g.fill()}
+    const PO=window.PJHD&&window.PJHD.POSES;g.drawImage(dib&&PO?PO.J_SENT_BRAZO:J_SIT,64,102);g.drawImage(lean?A_LEAN:A_SIT,76,102);
     /* audífonos compartidos: cable blanco de oreja a oreja */
     const ax=lean?77.6:79.6,ay=lean?110:109;g.strokeStyle="#f6f2f6";g.lineWidth=.7;g.beginPath();g.moveTo(76.4,109);g.quadraticCurveTo(78,118,ax,ay);g.stroke();
     if(Math.random()<dt*.8)this.notes.push({x:rnd(74,82),y:104,a:1,s:Math.random()<.5?'♪':'♫'});
