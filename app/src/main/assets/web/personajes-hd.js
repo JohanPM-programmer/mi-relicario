@@ -111,7 +111,7 @@ const W='#fbf7f1',W2='#e6ddd2',W3='#d6cabd',O='#f0a058',O2='#d4833f',O3='#f7bf86
 const raya=(x,y,k)=>fr(x*k)<.24;
 function kWalk(f){const off=[[1.2,-1,-1.2,1],[.4,-.3,-.4,.3],[-1.2,1,1.2,-1],[-.4,.3,.4,-.3]][f],legs=[7,9.6,17.6,20],tip=[[1.6,.6],[2.4,.2],[1.6,.6],[.8,1]][f];
   return spr(29,18,(x,y)=>{
-    if(inE(x,y,24.1,5.1,.55,.45))return inE(x,y,24.25,5.1,.15,.4)?B2:(inE(x,y,23.9,4.9,.13,.13)?'#ffffff':EY);
+    if(inE(x,y,24.1,5.15,.6,.55))return inE(x,y,23.95,4.95,.14,.14)?'#ffffff':(inE(x,y,24.2,5.2,.38,.45)?B2:EY);
     if(inE(x,y,27.15,6.15,.42,.3))return NO;
     if(seg(x,y,26.4,7.55,27.2,7.3,.12))return T2;
     if(inT(x,y,[21.2,3.6],[21.8,.2],[23.8,2.8])||inT(x,y,[24,2.6],[25.8,.2],[26.4,3.4]))return inT(x,y,[21.9,2.9],[22.05,1.2],[23.2,2.5])?NO:T2;
@@ -126,7 +126,8 @@ function kWalk(f){const off=[[1.2,-1,-1.2,1],[.4,-.3,-.4,.3],[-1.2,1,1.2,-1],[-.
     if(qd(x,y,[5.6,8.6],[.6,5.6],tip,1.05))return y<2.4?B:y<4.4?(raya(x+y,0,1.3)?O2:O):(raya(x+y,0,1.1)?B2:B);
     return 0},KO,(x,y)=>(seg(x,y,27.4,7.2,29.2,6.6,.09)||seg(x,y,27.4,7.5,29.2,7.7,.09))?'#f4efe8':0)}
 const K_SIT=spr(18,22,(x,y)=>{
-  for(const cx of [7.1,10.9]){if(inE(x,y,cx,5.3,.85,.65)){if(inE(x,y,cx,5.3,.2,.6))return B2;if(inE(x,y,cx-.35,5.05,.16,.16))return '#ffffff';return y>5.5?EY2:EY}}
+  for(const cx of [7.1,10.9]){if(inE(x,y,cx,5.35,.9,.82)){if(inE(x,y,cx-.3,5.0,.22,.22)||inE(x,y,cx+.3,5.7,.11,.11))return '#ffffff';if(inE(x,y,cx,5.4,.62,.68))return B2;return y>5.7?EY2:EY}
+    if(inE(x,y,cx+(cx<9?-.9:.9),6.9,.6,.3))return '#f6b3bf'}
   if(inT(x,y,[8.5,7],[9.5,7],[9,7.65]))return NO;if(seg(x,y,9,7.7,9,8.1,.1)||seg(x,y,9,8.1,8.5,8.35,.1)||seg(x,y,9,8.1,9.5,8.35,.1))return T2;
   if(inT(x,y,[4.4,4.4],[5,.3],[7.6,2.4])||inT(x,y,[10.4,2.4],[13,.3],[13.6,4.4]))return (inT(x,y,[5.2,3.6],[5.4,1.6],[6.9,2.6])||inT(x,y,[11.1,2.6],[12.6,1.6],[12.8,3.6]))?NO:T2;
   if(inE(x,y,9,5.6,4.6,3.9)){if(inE(x,y,9,7.7,2.5,1.5))return W;if(inE(x,y,9,4.6,.55,2.4))return W;

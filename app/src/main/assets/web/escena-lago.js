@@ -18,10 +18,10 @@ const IMG=new Image();IMG.src='img/lago.png';
 const SK='#efbc98';
 
 /* Botecito de madera con una franja rosada (HD) */
-const BOTE=HD.spr(48,9,(x,y)=>{const sube=x>41?(x-41)*.55:x<3?(3-x)*.35:0,top=-sube+1.2;
-  const izq=2.2+Math.max(0,y-2)*.9,der=46.2-Math.max(0,y-2)*1.2;if(y<top||x<izq-(y<2?1.4:0)||x>der+(y<2?1.6:0)||y>8.6)return 0;
+const BOTE=HD.spr(60,9,(x,y)=>{const sube=x>53?(x-53)*.55:x<3?(3-x)*.35:0,top=-sube+1.2;
+  const izq=2.2+Math.max(0,y-2)*.9,der=58.2-Math.max(0,y-2)*1.2;if(y<top||x<izq-(y<2?1.4:0)||x>der+(y<2?1.6:0)||y>8.6)return 0;
   if(y<top+1)return '#d9a06c';if(y<top+1.9)return '#f29abb';if(Math.abs(y-4.9)<.22||Math.abs(y-6.9)<.22)return '#6e4630';
-  if(x>40&&Math.abs(x-41.4)<.2)return '#6e4630';return y>6.9?'#7a4c32':'#9a6440'},'#3a2418');
+  if(x>52&&Math.abs(x-53.4)<.2)return '#6e4630';return y>6.9?'#7a4c32':'#9a6440'},'#3a2418');
 const BW=BOTE.width/2,BH=BOTE.height/2;
 const dib=(g,hi,x,y)=>g.drawImage(hi,Math.round(x*2)/2,Math.round(y*2)/2,hi.width/2,hi.height/2);
 /* corta un sprite a sus primeras n filas (lo de abajo queda dentro del bote) */
@@ -40,6 +40,12 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   /* fondo con reflejos que tiemblan: el agua se dibuja en franjas que se mecen */
   g.drawImage(IMG,0,0,L,L);const k=IMG.naturalWidth/L;
   for(let y=WY+1;y<157;y++){const a=Math.sin(t*1.4+y*.42)*.55*(1-(y-WY)/80);if(Math.abs(a)<.08)continue;g.drawImage(IMG,0,y*k,IMG.naturalWidth,k,a,y,L,1)}
+  /* viento: juncos de adelante y pinos se mecen (más arriba, más se mueven); nubes se deslizan */
+  const meca=(x0,x1,y0,y1,amp,vel,fase,arriba)=>{for(let y=y0;y<y1;y++){const kk=arriba?(y1-y)/(y1-y0):1,a=Math.sin(t*vel+fase+y*.05)*amp*kk;if(Math.abs(a)<.1)continue;
+    g.drawImage(IMG,x0*k,y*k,(x1-x0)*k,k,x0+a,y,x1-x0,1)}};
+  meca(0,40,140,200,1.3,1.6,0,true);meca(160,200,140,200,1.3,1.5,1.7,true);
+  meca(0,52,58,100,.45,.9,.6,true);meca(150,200,58,102,.45,.85,2.1,true);
+  meca(0,200,8,56,1.2,.18,0,false);
   /* brillitos en el agua */
   for(let i=0;i<14;i++){const x=(i*37+t*4)%200,y=104+(i*13)%48;g.globalAlpha=.25+.25*Math.sin(t*2+i);g.fillStyle='#fbeef6';g.fillRect(x,y,2+(i%3),.5);g.globalAlpha=1}
 
@@ -68,8 +74,8 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
 
   /* ---- historia del bote (40 s) ---- */
   const lp=tc%40;let bx,remar=false,vuelta=false;
-  if(lp<12){bx=46+20*ease(lp/12);remar=true}else if(lp<30)bx=66;else{bx=66-20*ease((lp-30)/10);remar=true;vuelta=true}
-  const by=WY+38+Math.sin(t*1.2)*.6,rim=by-BH+1.2,jx=bx+4,ax=bx+21,kx=bx+35;
+  if(lp<12){bx=40+20*ease(lp/12);remar=true}else if(lp<30)bx=60;else{bx=60-20*ease((lp-30)/10);remar=true;vuelta=true}
+  const by=WY+38+Math.sin(t*1.2)*.6,rim=by-BH+1.2,jx=bx+4,ax=bx+21,kx=bx+40;
   /* reflejo del bote */
   g.save();g.globalAlpha=.25;g.translate(0,2*(by-1.2));g.scale(1,-1);dib(g,BOTE,bx,by-BH);g.restore();
   /* ---- personajes (la parte de abajo queda dentro del bote) ---- */
@@ -78,7 +84,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   arriba(g,P.ALE_L[1],ax,rim-19,21);
   const kp=tc%36,dormida=kp>=20;
   if(!dormida)arriba(g,P.KITTY_SIT,kx,rim-15,16);
-  else{arriba(g,P.KITTY_SLEEP,kx-6,rim-10,11);if((t*.6%2)<1.2){g.globalAlpha=.7;g.fillStyle='#fff';g.font='5px Nunito';g.fillText('z',kx+10+(t*.6%2)*3,rim-13-(t*.6%2)*5);g.globalAlpha=1}}
+  else{arriba(g,P.KITTY_SLEEP,kx-3,rim-10,11);if((t*.6%2)<1.2){g.globalAlpha=.7;g.fillStyle='#fff';g.font='5px Nunito';g.fillText('z',kx+10+(t*.6%2)*3,rim-13-(t*.6%2)*5);g.globalAlpha=1}}
   dib(g,BOTE,bx,by-BH);
   /* ---- lo que va delante del bote: remo, mano de Ale, patita de Kitty ---- */
   const hxJ=jx+9,hyJ=rim-4,ox=jx+15-golpe*15,oy=dentro?by+3.2:by-1;
@@ -87,10 +93,9 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   g.fillStyle='#b88a5a';g.beginPath();g.ellipse(ox,oy,2.3,1,Math.atan2(oy-hyJ,ox-hxJ),0,7);g.fill();
   g.fillStyle=SK;g.beginPath();g.arc(hxJ,hyJ,.9,0,7);g.fill();
   const toca=lp>=14&&lp<23,mano=toca?ease(clamp((lp-14)/1.2,0,1))*clamp((23-lp)/1,0,1):0;
-  if(mano>0){const sx=ax+5,sy=rim-6,hx=ax+3-mano*4,hy=sy+mano*(by+1.2-sy);
+  if(mano>0){const sx=ax+5,sy=rim-7,hx=ax+3.5-mano*4.2,hy=sy-mano*3.2;
     g.strokeStyle='#f08cb4';g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy);g.lineTo((sx+hx)/2,(sy+hy)/2);g.stroke();
     g.strokeStyle=SK;g.lineWidth=1.2;g.beginPath();g.moveTo((sx+hx)/2,(sy+hy)/2);g.lineTo(hx,hy);g.stroke();
-    if(mano>.95&&Math.random()<dt*1.6)this.onda(hx,by+1.4,.6);
     if(lp>16.5){const fk=clamp((lp-16.5)/2.5,0,1),fx=hx+(1-fk)*14+Math.sin(t*3)*(1-fk)*3,fy=hy-2.5-(1-fk)*16+Math.cos(t*2.6)*(1-fk)*2,a=.6+.4*Math.sin(t*5);
       px(g,fx,fy,'#fff7b0');gg.globalAlpha=a;gg.fillStyle='#fff08a';gg.fillRect(fx-1.5,fy-1.5,4,4);gg.globalAlpha=1}}
   if(lp>23&&lp<30&&Math.random()<dt*1.6)this.hearts.push({x:rnd(jx+10,ax+2),y:rim-20,a:1});
