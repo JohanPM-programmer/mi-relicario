@@ -183,7 +183,7 @@ const GEM=[[.17,.12],[.25,.14],[.165,.21],[.155,.29],[.13,.37],[.245,.22],[.25,.
 const GEML=[[0,2],[2,3],[3,4],[1,5],[5,6],[6,7],[8,9],[2,8],[5,9],[2,10],[5,11]];
 function cloudSpr(s,col,hi){const w=Math.round(rnd(26,40)*s),h=Math.round(10*s),cs=[];for(let i=0;i<5;i++)cs.push([rnd(w*.2,w*.8),rnd(h*.45,h*.7),rnd(h*.3,h*.5)]);cs.push([w*.5,h*.55,h*.45]);return blob(w,h,cs,col,hi)}
 const Gato={id:'gato',pal:{bg:'#ddd3f5',ac:'#9a7ad6'},
-init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);[this.gl,this.gg]=mk(L,L);this.lt=null;
+init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);if(window.HD)HD.lienzo(this);[this.gl,this.gg]=mk(L,L);this.lt=null;
   const [sky,sg]=mk(L,L);dgrad(sg,0,0,L,L,['#140d2c','#1f1646','#302363','#4b3282','#774a9f','#a95fab','#d97bb4','#f2a0c2','#f7b8cb']);
   const mx=Math.round(L*.79),my=Math.round(L*.16),mr=Math.round(L*.06);this.moon=[mx,my,mr];
   for(let y=-mr;y<=mr;y++)for(let x=-mr;x<=mr;x++){const dd=x*x+y*y;if(dd>mr*mr)continue;let col='#fff3da';
@@ -238,7 +238,7 @@ draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s,R=thi
 /* ======================= 4. Prado con conejito ======================= */
 function tree(g,x,base,s,c1,c2,trunk){rc(g,x,base-6*s,2,6*s,trunk);const r=Math.round(6*s);for(let y=-r;y<=r;y++)for(let xx=-r;xx<=r;xx++){if(xx*xx+y*y>r*r)continue;px(g,x+1+xx,base-6*s-r+y,(y<-r*.3&&BAY[((y+32)&3)*4+((xx+32)&3)]<9)?c2:c1)}}
 const Prado={id:'prado',pal:{bg:'#fde2d8',ac:'#f08aa8'},
-init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);[this.gl,this.gg]=mk(L,L);this.lt=null;
+init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);if(window.HD)HD.lienzo(this);[this.gl,this.gg]=mk(L,L);this.lt=null;
   const [sky,sg]=mk(L,L);dgrad(sg,0,0,L,L*.8,['#a597e4','#bfa3ea','#dcb1e4','#f5bfd6','#ffd0c8','#ffe2c6']);
   const sx=Math.round(L*.68),sy=Math.round(L*.5),sr=Math.round(L*.085);this.sun=[sx,sy,sr];for(let y=-sr;y<=sr;y++)for(let x=-sr;x<=sr;x++){const d=x*x+y*y;if(d<=sr*sr)px(sg,sx+x,sy+y,d<(sr*.75)**2?'#fff6e6':(BAY[((y+64)&3)*4+((x+64)&3)]<8?'#fff6e6':'#ffe1c2'))}
   this.sky=sky;const [land,lg]=mk(L,L);
@@ -265,7 +265,7 @@ draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s;gg.cl
 
 /* ======================= 5. Lago con luciérnagas ======================= */
 const Lago={id:'lago',pal:{bg:'#d9daf5',ac:'#7d86d9'},
-init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);[this.gl,this.gg]=mk(L,L);this.lt=null;
+init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);if(window.HD)HD.lienzo(this);[this.gl,this.gg]=mk(L,L);this.lt=null;
   const H0=Math.round(L*.57);this.H0=H0;const [U,ug]=mk(L,H0);dgrad(ug,0,0,L,H0,['#0b0e2c','#141844','#21265e','#342f76','#4f3f8c','#7a56a6']);
   const mx=Math.round(L*.27),my=Math.round(L*.17),mr=Math.round(L*.05);this.moon=[mx,my,mr];for(let y=-mr;y<=mr;y++)for(let x=-mr;x<=mr;x++){const d=x*x+y*y;if(d>mr*mr)continue;let col='#fbf1dc';if((x/mr+.25)**2+(y/mr+.2)**2<.08||(x/mr-.3)**2+(y/mr-.25)**2<.05)col='#e6d8bd';px(ug,mx+x,my+y,col)}
   for(let x=0;x<L;x++){const y=ridgeY(x,L*.4,L*.08,.028,.5);for(let yy=y;yy<H0;yy++)px(ug,x,yy,(y<L*.38&&yy<y+3)?'#b3a9ea':(y<L*.36&&yy<y+5)?'#7e76c4':yy<y+1?'#3e3c86':'#262a63')}
@@ -296,7 +296,7 @@ draw(c,w,h,t){const dt=tick(this)(t);const g=this.g,gg=this.gg,L=this.L,s=this.s
 
 /* ======================= 6. Cuarto acogedor con lluvia ======================= */
 const Cuarto={id:'cuarto',pal:{bg:'#ead3e6',ac:'#c77aa8'},
-init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);[this.gl,this.gg]=mk(L,L);this.lt=null;
+init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);if(window.HD)HD.lienzo(this);[this.gl,this.gg]=mk(L,L);this.lt=null;
   const [st,sg]=mk(L,L);dgrad(sg,0,0,L,L*.8,['#553a69','#664578','#765185']);
   for(let y=6;y<L*.78;y+=8)for(let x=((y/8|0)%2)*4;x<L;x+=8)px(sg,x,y,'#82609a');
   const F=Math.round(L*.8);rc(sg,0,F,L,L,'#5a3c55');for(let y=F+4,i=0;y<L;y+=5,i++){rc(sg,0,y,L,1,'#4a3047');for(let x=(i%2)*14+6;x<L;x+=28)rc(sg,x,y-4,1,4,'#4a3047')}
@@ -341,7 +341,7 @@ draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s;gg.cl
 
 /* ======================= 7. Túnel de cerezos ======================= */
 const Cerezo={id:'cerezo',pal:{bg:'#fbe0ea',ac:'#ee86ad'},
-init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);[this.gl,this.gg]=mk(L,L);this.lt=null;
+init(w,h){const L=pxScale(w),s=L/200;this.L=L;this.s=s;[this.b,this.g]=mk(L,L);if(window.HD)HD.lienzo(this);[this.gl,this.gg]=mk(L,L);this.lt=null;
   const [st,sg]=mk(L,L);const vx=L*.5,vy=Math.round(L*.47);this.vp=[vx,vy];
   dgrad(sg,0,0,L,vy+4,['#9fc0ef','#c2c4f2','#e6c8ec','#ffd8e4']);
   for(let x=0;x<L;x++){const y=Math.round(vy-6+Math.sin(x*.05)*2+Math.abs(x-vx)*.02);rc(sg,x,y,1,vy+6-y,'#c9b8e6')}

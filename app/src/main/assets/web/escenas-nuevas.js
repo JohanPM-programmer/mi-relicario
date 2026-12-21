@@ -2,7 +2,7 @@
 (function(){
 const {mk,px,rc,line,dgrad,ridge,ridgeY,pxScale,present,blob,spr,BAY,hx,rnd,pick,clamp,cloudSpr,tick,inE}=window.KIT;
 const P=window.PJ;
-function setup(o,w){const L=pxScale(w),s=L/200;o.L=L;o.s=s;[o.b,o.g]=mk(L,L);[o.gl,o.gg]=mk(L,L);o.lt=null;return [L,s]}
+function setup(o,w){const L=pxScale(w),s=L/200;o.L=L;o.s=s;[o.b,o.g]=mk(L,L);if(window.HD)HD.lienzo(o);[o.gl,o.gg]=mk(L,L);o.lt=null;return [L,s]}
 function moon(g,mx,my,mr,col,cr){for(let y=-mr;y<=mr;y++)for(let x=-mr;x<=mr;x++){const d=x*x+y*y;if(d>mr*mr)continue;let c=col;for(const [a,b,r] of (cr||[[-.3,-.25,.3],[.35,.2,.22],[-.05,.45,.16]]))if((x/mr-a)**2+(y/mr-b)**2<r*r)c=BAY[((y+64)&3)*4+((x+64)&3)]<10?'#e6d6bc':'#f2e4ca';px(g,mx+x,my+y,c)}}
 function stars(n,L,maxY){return Array.from({length:n},()=>[rnd(0,L)|0,rnd(0,maxY)|0,rnd(0,6),Math.random()<.12])}
 function drawStars(g,gg,S,t){for(const [x,y,p,big] of S){const a=.5+.5*Math.sin(t*1.6+p);if(a<.3)continue;px(g,x,y,a>.75?'#ffffff':'#c9bfff');if(big&&a>.6){gg.fillStyle='#e0d8ff';gg.fillRect(x-1,y-1,3,3)}}}

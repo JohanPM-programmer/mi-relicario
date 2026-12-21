@@ -16,7 +16,7 @@ function glowMask(img,thr,boost){const [c,g]=mk(L,L);g.drawImage(img,0,0,L,L);co
   for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.55+d[i+2]*.15;if(l<thr)d[i+3]=0;else{const k=Math.min(1,(l-thr)/(255-thr)*boost);d[i+3]=255*k}}g.putImageData(id,0,0);return c}
 function present(c,w,h,buf,glow,amt){c.imageSmoothingEnabled=false;c.drawImage(buf,0,0,w,h);if(!glow)return;c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;
   c.globalAlpha=amt;c.filter=`blur(${(w/120).toFixed(1)}px)`;c.drawImage(glow,0,0,w,h);c.globalAlpha=amt*.55;c.filter=`blur(${(w/35).toFixed(1)}px)`;c.drawImage(glow,0,0,w,h);c.restore()}
-function base(o,key){[o.b,o.g]=mk(L,L);[o.gl,o.gg]=mk(L,L);o.lt=null;o.ready=false;const go=()=>{o.img=IMG[key];o.ready=true;o.onready&&o.onready()};if(IMG[key].complete&&IMG[key].naturalWidth)go();else IMG[key].onload=go}
+function base(o,key){[o.b,o.g]=mk(L,L);if(window.HD)HD.lienzo(o);[o.gl,o.gg]=mk(L,L);o.lt=null;o.ready=false;const go=()=>{o.img=IMG[key];o.ready=true;o.onready&&o.onready()};if(IMG[key].complete&&IMG[key].naturalWidth)go();else IMG[key].onload=go}
 const dtOf=(o,t)=>{const d=o.lt==null?0:Math.min(.1,Math.max(0,t-o.lt));o.lt=t;return d};
 function couple(o,g,x,y,t,walking){const fr=walking?(t*6|0)%4:1;g.drawImage(JOHAN[fr],Math.round(x),Math.round(y-27));g.drawImage(ALE[(fr+2)%4],Math.round(x+11),Math.round(y-27));
   const hx=Math.round(x+10),hy=Math.round(y-12);px(g,hx,hy,'#e4ad86');px(g,hx+1,hy,'#e4ad86')}
