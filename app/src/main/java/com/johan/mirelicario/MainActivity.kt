@@ -148,6 +148,7 @@ class MainActivity : ComponentActivity() {
 
     inner class Puente {
         @JavascriptInterface fun colorFondo(hex: String) = runOnUiThread { pintarFondo(hex) }
+        @JavascriptInterface fun vibrar() = runOnUiThread { web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
         @JavascriptInterface fun playPausa() = Musica.playPausa()
         @JavascriptInterface fun siguiente() = Musica.siguiente()
         @JavascriptInterface fun anterior() = Musica.anterior()
