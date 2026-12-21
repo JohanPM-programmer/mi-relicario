@@ -41,6 +41,12 @@ window.HD={
     g.putImageData(id,0,0);return c},
   /* Pega la versión detallada a un sprite existente */
   pegar(low,hi){low._hd=hi;return low},
+  /* Mece una parte de una imagen fija dibujándola en franjas desplazadas.
+     modo 'base': lo de arriba se mueve más (pasto, juncos, árboles); 'colgado': lo de abajo se mueve más (plantas colgantes);
+     'plano': todo igual (nubes). onda: cuánto cambia la fase entre filas (ondas de viento). */
+  mecer(g,img,t,x0,x1,y0,y1,amp,vel,fase,modo,onda,L){L=L||200;const k=img.naturalWidth/L;
+    for(let y=y0;y<y1;y++){const p=(y-y0)/(y1-y0),kk=modo==='base'?1-p:modo==='colgado'?p:1,a=Math.sin(t*vel+fase+y*(onda||.05))*amp*kk;if(Math.abs(a)<.08)continue;
+      drawImage.call(g,img,x0*k,y*k,(x1-x0)*k,k,x0+a,y,x1-x0,1)}},
   voltear(c){const [o,g]=mk(c.width,c.height);g.translate(c.width,0);g.scale(-1,1);drawImage.call(g,c,0,0);return o}
 };
 })();

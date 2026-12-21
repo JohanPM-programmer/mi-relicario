@@ -61,6 +61,7 @@ luces(){/* las lucecitas y la lámpara: píxeles muy claros y cálidos de la ima
 draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return}
   const dt=this.lt==null?0:Math.min(.1,Math.max(0,t-this.lt));this.lt=t;if(this.t0==null)this.t0=t;const tc=t-this.t0;
   const g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);g.imageSmoothingEnabled=false;g.drawImage(IMG,0,0,L,L);
+  {const M=(...a)=>HD.mecer(g,IMG,t,...a);M(8,36,12,62,1.2,1.1,0,'colgado',.03);M(36,50,52,78,1,1.2,1.4,'colgado',.03);M(164,194,14,72,1.2,1,2.6,'colgado',.03)}
 
   /* ---- sorpresas: relámpago y calma con luna ---- */
   this.nextFlash-=dt;if(this.nextFlash<=0){this.flash=1;this.nextFlash=rnd(55,110)}

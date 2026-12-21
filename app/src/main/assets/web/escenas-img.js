@@ -33,6 +33,7 @@ init(){base(this,'hongos');this.onready=()=>{this.mask=glowMask(this.img,150,1.6
 draw(c,w,h,t){const dt=dtOf(this,t),g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);
   if(!this.ready){c.fillStyle='#120c22';c.fillRect(0,0,w,h);return}
   g.drawImage(this.img,0,0,L,L);
+  {const M=(...a)=>HD.mecer(g,this.img,t,...a);M(0,44,118,200,1.1,1.5,0,'base',.06);M(140,200,128,200,1.1,1.4,1.3,'base',.06)}
   for(const m of this.mist){m.x+=m.v*dt;const gr=g.createLinearGradient(0,m.y-8,0,m.y+8);gr.addColorStop(0,'rgba(190,170,255,0)');gr.addColorStop(.5,'rgba(190,170,255,.16)');gr.addColorStop(1,'rgba(190,170,255,0)');g.fillStyle=gr;
     for(let k=-1;k<2;k++){const x=((m.x%L)+L)%L+k*L;g.fillRect(x,m.y-8,L*.7,16)}}
   gg.globalAlpha=.55+.25*Math.sin(t*1.1);gg.drawImage(this.mask,0,0);gg.globalAlpha=1;
@@ -86,6 +87,7 @@ init(){base(this,'tejados');this.onready=()=>{this.mask=glowMask(this.img,175,1.
 draw(c,w,h,t){const dt=dtOf(this,t),g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);
   if(!this.ready){c.fillStyle='#1a1230';c.fillRect(0,0,w,h);return}
   g.drawImage(this.img,0,0,L,L);
+  HD.mecer(g,this.img,t,0,200,0,70,1.3,.2,0,'plano',.02);
   for(const [x,y,p] of this.st){const a=Math.sin(t*1.8+p);if(a>.6){px(g,x,y,'#ffffff');gg.fillStyle='#e6dcff';gg.fillRect(x-1,y-1,3,3)}}
   const k=clamp((t-.5)/5,0,1);g.globalAlpha=.55;for(const [a,b] of GEML){const p=GEM[a],q=GEM[b],n=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let i=0;i<=n*k;i+=2)px(g,p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n,'#fff0f8')}g.globalAlpha=1;
   GEM.forEach(([x,y],i)=>{px(g,x,y,'#fffaf0');gg.globalAlpha=.7+.3*Math.sin(t*2+i);gg.fillStyle='#ffd6f2';gg.fillRect(x-1,y-1,3,3)});gg.globalAlpha=1;
@@ -117,6 +119,7 @@ init(){base(this,'prado');this.onready=()=>{this.mask=glowMask(this.img,215,1.2)
 draw(c,w,h,t){const dt=dtOf(this,t),g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);
   if(!this.ready){c.fillStyle='#f6d6c8';c.fillRect(0,0,w,h);return}
   g.drawImage(this.img,0,0,L,L);
+  {const M=(...a)=>HD.mecer(g,this.img,t,...a);M(0,200,108,200,1.3,1.7,0,'base',.16);M(0,200,0,72,1.2,.2,1,'plano',.02)}
   gg.globalAlpha=.45;gg.drawImage(this.mask,0,0);gg.globalAlpha=1;
   for(const b of this.birds){b.x+=b.v*dt;if(b.x>L+10)b.x=-10;const up=(t*4+b.y)%1<.5;px(g,b.x,b.y,'#7a5a7a');px(g,b.x-1,b.y-(up?1:0),'#7a5a7a');px(g,b.x+1,b.y-(up?1:0),'#7a5a7a')}
   if(this.t0==null)this.t0=t;const tau=(t-this.t0)%24,Y=x=>145+x*.02;
