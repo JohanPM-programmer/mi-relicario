@@ -27,7 +27,9 @@ function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1
     /* --- cara --- */
     if(enCabeza&&x>6.2&&y>5.2&&y<11.6){
       if(her){ /* lentes cat-eye */
+        if(seg(x,y,5.95,7.55,8.25,7.35,.15))return GLD;
         const ring=inE(x,y,9.55,7.45,1.3,1.05)&&!inE(x,y,9.55,7.5,.88,.66);if(ring)return y<7.1?GL:GLD;
+        if(inE(x,y,9.55,7.5,.88,.66)&&!inE(x,y,9.45,7.45,.4,.72))return inE(x,y,9.95,7.15,.25,.18)?'#ffffff':'#f7d2dc';
         if(seg(x,y,9.1,6.85,10.3,6.65,.13))return OL;}
       if(inE(x,y,9.45,7.45,.4,.72))return inE(x,y,9.35,7.05,.16,.2)?'#ffffff':'#24161d';
       if(!her&&seg(x,y,8.4,5.95,10.4,5.6,.28))return HR;
