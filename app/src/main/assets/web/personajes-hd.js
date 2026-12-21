@@ -12,7 +12,7 @@ function qd(x,y,p0,p1,p2,th){for(let i=0;i<=40;i++){const t=i/40,u=1-t,qx=u*u*p0
 const seg=(x,y,x0,y0,x1,y1,th)=>{const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy||1)));return (x-x0-t*dx)**2+(y-y0-t*dy)**2<=th*th};
 const fr=v=>v-Math.floor(v);
 /* pelo liso: base oscura, un brillo en la coronilla y pocos mechones */
-function peloJ(x,y,cx){if(Math.abs(y-(2.7+.12*(x-cx)))<.42&&Math.abs(x-cx)<2.6)return HRJ;if(seg(x,y,cx-.8,3.4,cx+1.6,5.2,.14)||seg(x,y,cx+1.6,2.9,cx+3.4,4.6,.14))return HR2;return HR}
+function peloJ(x,y,cx){if(Math.abs(y-(2.2-.1*(x-cx)))<.38&&x>cx-2.4&&x<cx+3)return HRJ;if(seg(x,y,cx-3,3.6,cx+3.6,2.7,.13)||seg(x,y,cx-2.4,4.6,cx+3.8,3.9,.12))return HR2;return HR}
 function peloA(x,y,cx){if(Math.abs(y-(2.9+.1*(x-cx)))<.4&&Math.abs(x-cx)<2.6)return HRA2;if(y>7&&(Math.abs(x-(cx-2.2))<.17||Math.abs(x-(cx-.6))<.15))return HRA;if(y>12&&fr(x*.8)<.12)return HRA;return HR2}
 const OL='#24161d',SK='#efbc98',SK2='#d9a07c',SK3='#c98b69',BL='#f5a3a6';
 const HR='#221418',HR2='#36232b',HRJ='#3d2c38',HRA='#4e3134',HRA2='#6a4440';
@@ -44,8 +44,8 @@ function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1
       const arriba=enCabeza&&(y<4.7+.35*Math.sin(x*3.2)||x<5.5);
       if(largo||flequillo||arriba)return peloA(x,y,5.6);
     }else{
-      const puntas=inE(x,y,5.2,2.1,1.9,1.05)||inE(x,y,8.1,2,1.7,.95)||inT(x,y,[2.2,3.8],[1.3,2.6],[3.4,2.8])||inT(x,y,[9.6,2],[11,1.7],[10.4,3.2])||inT(x,y,[2,8.8],[1.5,10.2],[2.9,9.4]);
-      const flequillo=enCabeza&&x>6.6&&y<5.35+.55*Math.sin(x*4.1+1)&&x<11.4;
+      const puntas=inE(x,y,7.4,2.6,4.1,1.8)||qd(x,y,[6,1.3],[10.4,.9],[11.6,4.1],.95);
+      const flequillo=enCabeza&&x>6.6&&x<11.6&&y<4.7+.25*(x-6.6);
       const arriba=enCabeza&&(y<4.5||x<5.2||(x<7.2&&y<6.9)||(x>=6.3&&x<6.95&&y<8.6));
       if(puntas||flequillo||arriba)return peloJ(x,y,6.2)}
     /* oreja */
@@ -79,9 +79,8 @@ function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][
     if(her&&(inE(x,y,5.4,1.9,1.15,.85)||inE(x,y,7.6,1.9,1.15,.85)))return inE(x,y,6.5,1.95,.5,.5)?'#e05a8a':'#ff7fae';
     if(her&&(seg(x,y,1.6,6.6,2.3,6.6,.2)||seg(x,y,10.7,6.6,11.4,6.6,.2)))return GL;
     const cab=inE(x,y,6.5,6.5,4.7,4.9);
-    if(!her&&((cab&&y<9.3-Math.max(0,Math.abs(x-6.5)-2.6)*.9)||inE(x,y,4.4,2.2,1.8,1.05)||inE(x,y,8.4,2.1,1.8,1)||inT(x,y,[1.8,4],[1.1,2.9],[3.2,3.1])||inT(x,y,[11.2,4],[11.9,2.9],[9.8,3.1])))
-      return peloJ(x,y,6.5);
-    if(!her&&cab)return y>10.2?SK2:SK;
+    if(!her&&cab&&y>10.1&&Math.abs(x-6.5)<1.3)return SK2;
+    if(!her&&(cab||inE(x,y,7.1,2.3,4.3,1.6)))return peloJ(x,y,6.5);
     if(her&&(cab||(y>6&&y<16.6+.6*Math.sin(x*2.4)&&Math.abs(x-6.5)<4-Math.max(0,y-13)*.25)))return peloA(x,y,8.6);
     if((Y=>Y)(0)===0&&(inE(x,y,1.7,7.6,.6,.9)||inE(x,y,11.3,7.6,.6,.9)))return SK;
     if(x>=5.6&&x<7.4&&y>=11&&y<12.4)return SK2;
@@ -96,7 +95,8 @@ function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][
 const PAREJA_HD=spr(27,19,(x,y)=>{
   if(inE(x,y,16.6,2,1,.75)||inE(x,y,18.6,2,1,.75))return inE(x,y,17.6,2.05,.45,.45)?'#e05a8a':'#ff7fae';
   if(seg(x,y,12.9,6.3,13.4,6.3,.2)||seg(x,y,21.4,6.3,21.9,6.3,.2))return GL;
-  const jc=inE(x,y,7.6,5,4.4,4.6)||inE(x,y,5.6,1.2,1.6,.9)||inE(x,y,8.6,1.1,1.6,.85)||inT(x,y,[3.4,3],[2.6,1.9],[4.6,2.4])||inT(x,y,[11.4,3.4],[12.2,2.3],[10.4,2.6]);
+  if(inE(x,y,7.6,5,4.4,4.6)&&y>8.7&&Math.abs(x-7.6)<1.2)return SK2;
+  const jc=inE(x,y,7.6,5,4.4,4.6)||inE(x,y,8.2,1.4,4,1.5);
   if(jc)return peloJ(x,y,7.6);
   if(inE(x,y,3.2,6,.55,.8))return SK;
   if(inE(x,y,17.4,6,4.2,4.4)||(y>8&&y<15.6&&Math.abs(x-17.4)<4.2-Math.max(0,y-12)*.3))return peloA(x,y,19.4);
@@ -175,7 +175,8 @@ function sentado(her,lean){const c=her?C.A:C.J,hcx=6.5-(her?lean*1.6:0),hcy=5.4+
     if(her&&(inE(x,y,hcx-1.1,.9,1.05,.78)||inE(x,y,hcx+1.1,.9,1.05,.78)))return inE(x,y,hcx,.95,.45,.45)?'#e05a8a':'#ff7fae';
     if(her&&(seg(x,y,hcx-4.9,5.6,hcx-4.3,5.6,.2)||seg(x,y,hcx+4.3,5.6,hcx+4.9,5.6,.2)))return GL;
     const cab=inE(x,y,hcx,hcy,4.6,4.8);
-    if(!her&&(cab||inE(x,y,4.6,1.2,1.7,1)||inE(x,y,8.4,1.1,1.7,.95)||inT(x,y,[2.2,3],[1.5,1.9],[3.4,2.1])||inT(x,y,[10.8,3],[11.5,1.9],[9.6,2.1])))return peloJ(x,y,6.5);
+    if(!her&&cab&&y>9.1&&Math.abs(x-6.5)<1.2)return SK2;
+    if(!her&&(cab||inE(x,y,7.1,1.3,4.2,1.5)))return peloJ(x,y,6.5);
     if(her&&(cab||(y>5&&y<15.4+.5*Math.sin(x*2.4)&&Math.abs(x-hcx-.2)<4-Math.max(0,y-11)*.25)))return peloA(x,y,hcx+2);
     if(inE(x,y,hcx-4.7,6.4,.55,.85)||inE(x,y,hcx+4.7,6.4,.55,.85))return SK;
     if(y>=10.4&&y<18){const hw=her?2.9+(y-10.4)*.3:3.4;if(Math.abs(x-6.5)<=hw){if(!her&&inE(x,y,6.5,11.2,2.8,1.4))return inE(x,y,6.5,11,1.9,.8)?'#9a2232':c.top2;return (y>=17.2||Math.abs(x-6.5)>hw-.7)?c.top2:(her&&fr(x*1.1)<.16?c.top3:c.top)}}
