@@ -112,18 +112,17 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     c.fillStyle='#8a3d64';c.textAlign='center';lin.forEach((l,i)=>c.fillText(l,w/2,by+fs*1.15+i*fs*1.25));
     c.font=`700 ${(w*.03).toFixed(0)}px Nunito,sans-serif`;c.fillStyle='#b77a98';c.fillText('— Johan ♥',w/2,by+bh-fs*.25);c.restore()}}},
 
-kitty(g,gg,t,tc,cubre){const kp=tc%30,cg=this.cang;
-  /* 0-12: persigue al cangrejito; 12-18: va a la orilla y huye de la ola; 18-30: mira la luna */
-  if(kp<12){const k=kp/12;cg.x=172-44*k+Math.sin(t*8)*.6;cg.y=192-4*k;
-    const hide=kp>10.6;if(!hide){g.fillStyle='#e26a5a';g.fillRect(cg.x-1.6,cg.y-1,3.2,1.6);px(g,cg.x-2.4,cg.y-1.6,'#e26a5a');px(g,cg.x+2,cg.y-1.6,'#e26a5a');px(g,cg.x-.6,cg.y-1.8,'#222');px(g,cg.x+.6,cg.y-1.8,'#222');
-      for(let j=0;j<3;j++){px(g,cg.x-2+j*2,cg.y+.8+((t*10|0)%2),'#c75446')}}else{g.fillStyle='#8f7a62';g.beginPath();g.ellipse(129,188,2,.8,0,0,7);g.fill()}
-    const kx=cg.x+16-(hide?Math.min(4,(kp-10.6)*6):0),ky=cg.y+2,sp=hide?P.KITTY_SIT:P.KITTY_L[(t*9|0)%4];
-    g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1));this.kpos=[kx,ky-8];return}
-  if(kp<18){const s=kp-12,x0=46,x1=18,k=s<2.5?s/2.5:s<3.6?1:1-clamp((s-3.6)/1.6,0,1);const kx=x0+(x1-x0)*k,ky=camY(kx)-4;
-    if(s>2.6&&s<4)this.extra=Math.max(this.extra,5);
-    const huye=s>=3.6&&s<5.2,sp=s<2.5?P.KITTY_L[(t*8|0)%4]:huye?P.KITTY[(t*14|0)%4]:P.KITTY_SIT;
-    g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1-(huye?Math.abs(Math.sin(t*14))*2:0)));this.kpos=[kx,ky-8];return}
-  const kx=132,ky=193;g.drawImage(P.KITTY_BACK,Math.round(kx-P.KITTY_BACK.width/2),Math.round(ky-P.KITTY_BACK.height+1));this.kpos=[kx,ky-8]},
+kitty(g,gg,t,tc,cubre){
+  if(!this.guion){const self=this,orilla=[46,camY(46)-4];this.guion=KittyGuion([
+    {k:'accion',p:[188,192],d:11,fn:(g,k,p,t)=>{const cx=172-44*k+Math.sin(t*8)*.6,cy=192-4*k,hide=k>.9;
+      if(!hide){g.fillStyle='#e26a5a';g.fillRect(cx-1.6,cy-1,3.2,1.6);px(g,cx-2.4,cy-1.6,'#e26a5a');px(g,cx+2,cy-1.6,'#e26a5a');px(g,cx-.6,cy-1.8,'#222');px(g,cx+.6,cy-1.8,'#222');for(let j=0;j<3;j++)px(g,cx-2+j*2,cy+.8+((t*10|0)%2),'#c75446')}
+      else{g.fillStyle='#8f7a62';g.beginPath();g.ellipse(129,188,2,.8,0,0,7);g.fill()}
+      const kx=Math.max(cx+16,144),ky=cy+2,sp=hide?PJ.KITTY_SIT:PJ.KITTY_L[(t*9|0)%4];g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1));return [kx,ky]}},
+    {k:'sentar',p:[144,190],d:1.6},{k:'caminar',a:[144,190],b:orilla,d:5.2},
+    {k:'accion',p:orilla,d:2.2,fn:(g,k,p)=>{if(k>.55)self.extra=Math.max(self.extra,6);const sp=PJ.KITTY_SIT;g.drawImage(sp,Math.round(p[0]-sp.width/2),Math.round(p[1]-sp.height+1));return p}},
+    {k:'correr',a:orilla,b:[22,180],d:1.1},{k:'sentar',p:[22,180],d:1.6},
+    {k:'caminar',a:[22,180],b:[132,193],d:6.5},{k:'espalda',p:[132,193],d:10},{k:'caminar',a:[132,193],b:[188,192],d:3}])}
+  this.kpos=this.guion.draw(g,t,tc)},
 
 tap(nx,ny){const x=nx*L,y=ny*L,b=this.botella;
   if(b&&Math.hypot(x-b.x,y-b.y)<10){this.msg={txt:FRASES[this.fi],a:0};this.fi=(this.fi+1)%FRASES.length;for(let i=0;i<5;i++)this.hearts.push({x:b.x+rnd(-5,5),y:b.y-4,a:1,v:rnd(6,12)});return}

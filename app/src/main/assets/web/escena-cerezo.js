@@ -82,24 +82,27 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   present(c,w,h,this.b,this.gl,.7)},
 flor(g,gg,x,y,k){const r=1.1*k;g.fillStyle='#fff0f5';for(let i=0;i<5;i++){const a=i*1.2566-1.57;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,r*.75,0,7);g.fill()}g.fillStyle='#f28fb0';g.beginPath();g.arc(x,y,r*.55,0,7);g.fill();
   gg.globalAlpha=.35;gg.fillStyle='#ffd6e6';gg.fillRect(x-2,y-2,4,4);gg.globalAlpha=1},
-kitty(g,gg,t,tc){const kp=tc%30,dt=this.dt||0;let kx,ky,sp;
-  if(kp<12){/* persigue mariposas */
-    const m=this.mar[0];m.x=55+Math.sin(tc*.7)*22;m.y=160+Math.sin(tc*1.3)*6;const al=(t*14|0)%2;
-    g.fillStyle='#ffb3d1';g.fillRect(m.x-1.5,m.y-(al?1:.4),1.4,al?1.4:.8);g.fillRect(m.x+.3,m.y-(al?1:.4),1.4,al?1.4:.8);px(g,m.x,m.y,'#6b4a5a');gg.globalAlpha=.4;gg.fillStyle='#ffd0e4';gg.fillRect(m.x-1,m.y-1,3,2);gg.globalAlpha=1;
-    kx=55+Math.sin((tc-.8)*.7)*22;ky=185;const salto=Math.max(0,Math.sin(tc*2.6))*6;const dir=Math.cos((tc-.8)*.7)>=0;sp=(dir?P.KITTY:P.KITTY_L)[(t*9|0)%4];
-    g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1-salto))}
-  else if(kp<18){/* pétalo en la nariz y estornudo */
-    kx=152;ky=186;const s=kp-12,brinco=s>3.4&&s<3.8?-2:0;sp=P.KITTY_SIT;g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1+brinco));
-    if(s<3.4){const q=clamp(s/2.4,0,1),x=kx+8-8*q+Math.sin(s*3)*2*(1-q),y=ky-40+31*q;g.fillStyle='#f7a9c4';g.fillRect(x,y,1.6,1)}
-    if(s>=3.4&&s<3.45)for(let i=0;i<8;i++)this.puff.push({x:kx,y:ky-10,vx:rnd(-12,12),vy:rnd(-10,-2),a:1});
-    if(s>=3.4&&s<5){g.globalAlpha=clamp(1-(s-3.4)/1.6,0,1);g.fillStyle='#ffffff';g.font='5px Nunito';g.fillText('¡achís!',kx-6,ky-24);g.globalAlpha=1}}
-  else{/* se revuelca en pétalos */
-    kx=62;ky=190;const s=kp-18,giro=(s*2|0)%2;
-    g.fillStyle='#f7b8cf';for(let i=0;i<14;i++)g.fillRect(kx-12+(i*7)%24,ky-1+(i*3)%3,1.6,1);
-    g.save();g.translate(kx,ky);if(giro)g.scale(-1,1);sp=P.KITTY_SLEEP;g.drawImage(sp,-sp.width/2,-sp.height+1);g.restore();
-    if(Math.random()<dt*4)this.puff.push({x:kx+rnd(-8,8),y:ky-3,vx:rnd(-6,6),vy:rnd(-12,-5),a:1,p:true})}
-  for(let i=this.puff.length-1;i>=0;i--){const f=this.puff[i];f.vy+=dt*20;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a-=dt*1.3;if(f.a<=0){this.puff.splice(i,1);continue}g.globalAlpha=f.a;g.fillStyle=f.p?'#f7a9c4':'#ffffff';g.fillRect(f.x,f.y,1.2,1);g.globalAlpha=1}
-  this.kpos=[kx,ky-8]},
+kitty(g,gg,t,tc){const dt=this.dt||0,self=this;
+  if(!this.guion)this.guion=KittyGuion([
+    {k:'accion',p:[43,185],d:12,fn:(g,k,p,t,r)=>{/* persigue una mariposa dando saltitos */
+      const mx=55+Math.sin(r*.7)*22,my=160+Math.sin(r*1.3)*6,al=(t*14|0)%2;
+      g.fillStyle='#ffb3d1';g.fillRect(mx-1.5,my-(al?1:.4),1.4,al?1.4:.8);g.fillRect(mx+.3,my-(al?1:.4),1.4,al?1.4:.8);px(g,mx,my,'#6b4a5a');gg.globalAlpha=.4;gg.fillStyle='#ffd0e4';gg.fillRect(mx-1,my-1,3,2);gg.globalAlpha=1;
+      const kx=55+Math.sin((r-.8)*.7)*22,ky=185,salto=Math.max(0,Math.sin(r*2.6))*6,dir=Math.cos((r-.8)*.7)>=0,sp=(dir?PJ.KITTY:PJ.KITTY_L)[(t*9|0)%4];
+      g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1-salto));return [kx,ky]}},
+    {k:'caminar',a:[77,185],b:[152,186],d:4},
+    {k:'accion',p:[152,186],d:4.4,fn:(g,k,p,t,r)=>{/* le cae un pétalo en la nariz y estornuda */
+      const [kx,ky]=p,brinco=r>2.6&&r<3?-2:0,sp=PJ.KITTY_SIT;g.drawImage(sp,Math.round(kx-sp.width/2),Math.round(ky-sp.height+1+brinco));
+      if(r<2.6){const q=clamp(r/2.2,0,1),x=kx+8-8*q+Math.sin(r*3)*2*(1-q),y=ky-40+31*q;g.fillStyle='#f7a9c4';g.fillRect(x,y,1.6,1)}
+      if(r>=2.6&&!self.estornudo){self.estornudo=true;for(let i=0;i<8;i++)self.puff.push({x:kx,y:ky-10,vx:rnd(-12,12),vy:rnd(-10,-2),a:1})}if(r<2.6)self.estornudo=false;
+      if(r>=2.6&&r<4.2){g.globalAlpha=clamp(1-(r-2.6)/1.6,0,1);g.fillStyle='#ffffff';g.font='5px Nunito';g.fillText('¡achís!',kx-6,ky-24);g.globalAlpha=1}return p}},
+    {k:'caminar',a:[152,186],b:[62,190],d:4.5},{k:'echar',p:[62,190],d:1,izq:true},
+    {k:'accion',p:[62,190],d:8,fn:(g,k,p,t,r)=>{/* se revuelca en los pétalos */
+      const [kx,ky]=p,giro=(r*2|0)%2;g.fillStyle='#f7b8cf';for(let i=0;i<14;i++)g.fillRect(kx-12+(i*7)%24,ky-1+(i*3)%3,1.6,1);
+      g.save();g.translate(kx,ky);if(giro)g.scale(-1,1);const sp=PJ.KITTY_SLEEP;g.drawImage(sp,-sp.width/2,-sp.height+1);g.restore();
+      if(Math.random()<dt*4)self.puff.push({x:kx+rnd(-8,8),y:ky-3,vx:rnd(-6,6),vy:rnd(-12,-5),a:1,p:true});return p}},
+    {k:'estirar',p:[62,190],d:1.8,izq:true},{k:'caminar',a:[62,190],b:[43,185],d:1.6}]);
+  this.kpos=this.guion.draw(g,t,tc);
+  for(let i=this.puff.length-1;i>=0;i--){const f=this.puff[i];f.vy+=dt*20;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a-=dt*1.3;if(f.a<=0){this.puff.splice(i,1);continue}g.globalAlpha=f.a;g.fillStyle=f.p?'#f7a9c4':'#ffffff';g.fillRect(f.x,f.y,1.2,1);g.globalAlpha=1}},
 tap(nx,ny){const x=nx*L,y=ny*L;
   const cerca=(p,r)=>p&&Math.hypot(x-p[0],y-p[1])<r;
   if(cerca(this.kpos,12)||(this.pos&&cerca(this.pos,14*this.pos[2]+4))){const p=cerca(this.kpos,12)?this.kpos:this.pos;for(let i=0;i<5;i++)this.hearts.push({x:p[0]+rnd(-6,6),y:p[1]-6,a:1,v:rnd(6,12)});return}

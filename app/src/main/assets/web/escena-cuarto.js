@@ -128,19 +128,15 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   if(this.notes.length){c.save();c.textAlign='center';c.font=`700 ${(w*.035).toFixed(0)}px Nunito,sans-serif`;
     for(const n of this.notes){c.globalAlpha=clamp(n.a,0,1)*.85;c.fillStyle='#fff3f8';c.shadowColor='#ff8fc8';c.shadowBlur=6;c.fillText(n.s,n.x/L*w,n.y/L*h)}c.restore()}},
 
-kitty(g,gg,t,tc){let r=tc%KTOT,f=KPLAN[0];for(const s of KPLAN){if(r<s.d){f=s;break}r-=s.d}const k=r/f.d;
-  let x,y,im;
-  if(f.k==='dormir'){[x,y]=f.p;const sl=f.p===KBED;im=P.KITTY_SLEEP;g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+1));
-    if((t*.6%2)<1.2){const zx=x+8+((t*.6%2)*4),zy=y-14-((t*.6%2)*6);g.globalAlpha=.7;g.fillStyle='#fff';g.font='6px Nunito';g.fillText('z',zx,zy);g.globalAlpha=1}
-    this.kpos=[x,y-6];return}
-  if(f.k==='sentar'){[x,y]=f.p;im=P.KITTY_SIT;g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+1));this.kpos=[x,y-9];return}
-  if(f.k==='mirar'){[x,y]=f.p;im=P.KITTY_BACK;g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+1));
-    const tap=(r%2.4)<.5;if(tap){g.fillStyle='#fbf6ef';g.fillRect(Math.round(x+3),Math.round(y-13-(r%2.4)*6),2,3);if((r%2.4)<.05&&this.drops.length)this.burst.push({x:x+4,y:y-20,v:4})}
-    this.kpos=[x,y-9];return}
-  const [ax,ay]=f.a,[bx,by]=f.b;x=ax+(bx-ax)*k;y=ay+(by-ay)*k;
-  if(f.k==='saltar'){y-=Math.sin(Math.PI*k)*12;im=P.KITTY[1]}else im=(bx>=ax?P.KITTY:P.KITTY_L)[(t*8|0)%4];
-  if(f.k==='saltar'&&bx<ax)im=P.KITTY_L[1];
-  g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+1));this.kpos=[x,y-8]},
+kitty(g,gg,t,tc){
+  if(!this.guion){const self=this;this.guion=KittyGuion([
+    {k:'dormir',p:KRUG,d:12},{k:'estirar',p:KRUG,d:1.8},{k:'caminar',a:KRUG,b:KFLOOR_B,d:3.4},{k:'saltar',a:KFLOOR_B,b:KBED,d:.7,alto:14},
+    {k:'sentar',p:KBED,d:1.4},{k:'echar',p:KBED,d:1},{k:'dormir',p:KBED,d:12},{k:'estirar',p:KBED,d:1.8},{k:'saltar',a:KBED,b:KFLOOR_B,d:.7,alto:8},
+    {k:'caminar',a:KFLOOR_B,b:KFLOOR_S,d:2},{k:'saltar',a:KFLOOR_S,b:KSEAT,d:.7,alto:10},
+    {k:'accion',p:KSEAT,d:11,fn:(g,k,p,t,r)=>{const [x,y]=p,sp=PJ.KITTY_BACK;g.drawImage(sp,Math.round(x-sp.width/2),Math.round(y-sp.height+1));
+      const q=r%2.4;if(q<.5){g.fillStyle='#fbf6ef';g.fillRect(Math.round(x+3),Math.round(y-13-q*6),2,3);if(q<.05)self.burst.push({x:x+4,y:y-20,v:4})}return [x,y]}},
+    {k:'saltar',a:KSEAT,b:KFLOOR_S,d:.7,alto:6},{k:'caminar',a:KFLOOR_S,b:KRUG,d:3.8},{k:'sentar',p:KRUG,d:1.4},{k:'echar',p:KRUG,d:1}])}
+  this.kpos=this.guion.draw(g,t,tc)},
 
 tap(nx,ny){const x=nx*L,y=ny*L;
   if(this.kpos&&Math.hypot(x-this.kpos[0],y-this.kpos[1])<14){for(let i=0;i<5;i++)this.hearts.push({x:this.kpos[0]+rnd(-6,6),y:this.kpos[1]-6+rnd(-3,3),a:1,v:rnd(6,12)});return}

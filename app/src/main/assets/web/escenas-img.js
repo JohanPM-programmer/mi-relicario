@@ -109,8 +109,13 @@ draw(c,w,h,t){const dt=dtOf(this,t),g=this.g,gg=this.gg;gg.clearRect(0,0,L,L);
     if(hh>0){g.save();g.beginPath();g.rect(0,0,L,82);g.clip();g.drawImage(KITTY_SIT,16,82-hh);g.restore();if(u>2&&u<5.5&&(u*10|0)%30===0)this.hearts.push({x:26,y:62,a:1})}}
   else{/* cae del cielo y se acurruca junto a Ale */const land=1.6;if(u<land){const y=-20+(R-19+20)*(u/land)**2;g.drawImage(KITTY_SIT,146,Math.round(y))}
     else if(u<land+.25){g.drawImage(KITTY_SIT,0,0,KITTY_SIT.width,KITTY_SIT.height,145,R-15,KITTY_SIT.width+2,15)}
-    else if(u<4){g.drawImage(KITTY_SIT,146,R-19)}else{const br=Math.sin(t*1.7)>0?1:0;g.drawImage(KITTY_SLEEP_L,0,0,KITTY_SLEEP_L.width,KITTY_SLEEP_L.height,140,R-15-br,KITTY_SLEEP_L.width,KITTY_SLEEP_L.height+br)}
-    this.ht+=dt;if(u>2&&u<9&&this.ht>1.5){this.ht=0;this.hearts.push({x:136,y:R-32,a:1})}}
+    else if(u<4){g.drawImage(KITTY_SIT,146,R-19)}
+    else{const fx=156,fy=R+4,P2=window.PJ,dib=sp=>g.drawImage(sp,Math.round(fx-sp.width/2),Math.round(fy-sp.height+1));
+      if(u<4.5)dib(KITTY_SIT);else if(u<5.2)dib(P2.KITTY_LOAF_L);
+      else if(u<7.6){const br=Math.sin(t*1.7)>0?1:0;g.drawImage(KITTY_SLEEP_L,0,0,KITTY_SLEEP_L.width,KITTY_SLEEP_L.height,140,R-15-br,KITTY_SLEEP_L.width,KITTY_SLEEP_L.height+br)}
+      else if(u<7.9)dib(P2.KITTY_LOAF);else if(u<8.8)dib(P2.KITTY_STRETCH);
+      else{const x=fx+(u-8.8)*48,sp=KITTY[(t*9|0)%4];g.drawImage(sp,Math.round(x-sp.width/2),Math.round(fy-sp.height+1))}}
+    this.ht+=dt;if(u>2&&u<7.6&&this.ht>1.5){this.ht=0;this.hearts.push({x:136,y:R-32,a:1})}}
   hearts(this,g,gg,dt);
   if(!this.sh&&Math.random()<.004)this.sh={x:rnd(80,200),y:rnd(5,40),k:0};if(this.sh){const s=this.sh;s.k+=1;for(let i=0;i<7;i++){g.globalAlpha=1-i/7;px(g,s.x-s.k-i,s.y+(s.k+i)*.5,'#ffffff')}g.globalAlpha=1;if(s.k>30)this.sh=null}
   present(c,w,h,this.b,this.gl,.85)}};

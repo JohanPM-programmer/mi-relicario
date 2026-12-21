@@ -83,8 +83,9 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   arriba(g,P.JOHAN[remar?((tc*4|0)%2?1:3):1],jx,rim-19,21);
   const toca=lp>=14&&lp<23,mano=toca?ease(clamp((lp-14)/1.2,0,1))*clamp((23-lp)/1,0,1):0,PO=window.PJHD.POSES;
   arriba(g,mano>.5?PO.A_MANO_L:P.ALE_L[1],ax,rim-19,21);
-  const kp=tc%36,dormida=kp>=20;
-  if(!dormida)arriba(g,P.KITTY_SIT,kx,rim-15,16);
+  const kp=tc%36,dormida=kp>=21&&kp<34,echada=(kp>=20&&kp<21)||(kp>=34&&kp<35.2);
+  if(echada)arriba(g,P.KITTY_LOAF,kx-2,rim-12,13);
+  else if(!dormida)arriba(g,P.KITTY_SIT,kx,rim-15,16);
   else{arriba(g,P.KITTY_SLEEP,kx-3,rim-10,11);if((t*.6%2)<1.2){g.globalAlpha=.7;g.fillStyle='#fff';g.font='5px Nunito';g.fillText('z',kx+10+(t*.6%2)*3,rim-13-(t*.6%2)*5);g.globalAlpha=1}}
   dib(g,BOTE,bx,by-BH);
   /* ---- lo que va delante del bote: remo, mano de Ale, patita de Kitty ---- */
@@ -97,7 +98,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     if(lp>16.5){const fk=clamp((lp-16.5)/2.5,0,1),fx=hx+(1-fk)*14+Math.sin(t*3)*(1-fk)*3,fy=hy-1.5-(1-fk)*16+Math.cos(t*2.6)*(1-fk)*2,a=.6+.4*Math.sin(t*5);
       px(g,fx,fy,'#fff7b0');gg.globalAlpha=a;gg.fillStyle='#fff08a';gg.fillRect(fx-1.5,fy-1.5,4,4);gg.globalAlpha=1}}
   if(lp>23&&lp<30&&Math.random()<dt*1.6)this.hearts.push({x:rnd(jx+10,ax+2),y:rim-20,a:1});
-  if(!dormida&&kp>=14){const s2=kp-14,dip=s2<2.2?Math.sin(clamp(s2/2.2,0,1)*Math.PI):0;
+  if(!dormida&&!echada&&kp>=14&&kp<20){const s2=kp-14,dip=s2<2.2?Math.sin(clamp(s2/2.2,0,1)*Math.PI):0;
     if(dip>0){g.strokeStyle='#fbf7f1';g.lineWidth=1.3;g.beginPath();g.moveTo(kx+13,rim-3);g.lineTo(kx+15+dip*2,rim-3+dip*(by+1-rim+3));g.stroke();if(dip>.9&&Math.random()<dt*3)this.onda(kx+16,by+1.4,.6)}
     else if(s2<4){if(Math.random()<dt*14)this.gotas.push({x:kx+14,y:rim-4,vx:rnd(-6,6),vy:rnd(-9,-3),a:1});g.fillStyle='#fbf7f1';g.fillRect(kx+13+Math.sin(t*40),rim-5,1.4,1.4)}}
 

@@ -224,7 +224,7 @@ init(w,h){const [L,s]=setup(this,w);const [st,sg]=mk(L,L);dgrad(sg,0,0,L,L*.8,['
 launch(x,ty,kind){this.rk.push({x,y:this.L*.74,ty,vx:rnd(-3,3),kind:kind||pick(['circulo','circulo','anillo','corazon','sauce','circulo','letras']),c:pick(['#ff7fae','#ffd27a','#c9a6ff','#9fe8ff','#e2384e','#ffffff'])})},
 burst(r){const n=r.kind==='letras'?0:70,L=this.L,s=this.s;this.flash=1;
   if(r.kind==='corazon'){for(let i=0;i<60;i++){const q=i/60*6.283,hx_=16*Math.pow(Math.sin(q),3),hy_=-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q));this.pt.push({x:r.x,y:r.y,vx:hx_*2.2*s,vy:hy_*2.2*s,l:1.8,c:'#ff7fae',g:.3})}return}
-  if(r.kind==='letras'){for(const [px_,py_] of this.TXT)this.pt.push({x:r.x,y:r.y,vx:px_*95*s,vy:py_*95*s,l:2.4,c:pick(['#ffb3cf','#e2384e','#ffd6ea']),g:.15,drag:.9});return}
+  if(r.kind==='letras'){const xs=this.TXT.map(q=>q[0]),mn=Math.min(...xs),mx=Math.max(...xs);for(const [px_,py_] of this.TXT){const u=(px_-mn)/(mx-mn||1),cor=u>.36&&u<.64;this.pt.push({x:r.x,y:r.y,vx:px_*240*s,vy:py_*240*s,l:3.8,c:cor?pick(['#ff2e5a','#ff4f75']):pick(['#ffe48a','#fff3c4','#ffd060']),g:.1,drag:.9})}return}
   for(let i=0;i<n;i++){const a=i/n*6.283,v=(r.kind==='anillo'?40:rnd(14,42))*s;this.pt.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:r.kind==='sauce'?2.4:1.3,c:r.c,g:r.kind==='sauce'?1:.6})}},
 draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s;gg.clearRect(0,0,L,L);g.drawImage(this.st,0,0);drawStars(g,gg,this.S,t);
   if(this.flash>0){g.globalAlpha=this.flash*.12;rc(g,0,0,L,L*.74,'#ffd6ea');g.globalAlpha=1;this.flash-=dt*2}
@@ -244,7 +244,10 @@ init(w,h){const [L,s]=setup(this,w);const [st,sg]=mk(L,L);dgrad(sg,0,0,L,L,['#1a
   for(let i=0;i<180;i++){const x=rnd(0,L)|0,y=rnd(G,L)|0;px(sg,x,y,pick(['#3a2c55','#4a3868']))}
   for(const fx of [.08,.92]){const x=Math.round(fx*L);rc(sg,x,L*.2,2,G-L*.2,'#4a3a5a')}
   this.bulbs=[];for(let i=0;i<=40;i++){const k=i/40,x=L*.08+L*.84*k,y=L*.2+Math.sin(Math.PI*k)*L*.08;px(sg,x,y,'#20162e');if(i%3===1)this.bulbs.push([Math.round(x),Math.round(y)+1])}
-  this.st=st;this.cand=Array.from({length:12},(_,i)=>({x:L*(.12+i*.07)+rnd(-2,2),y:G+rnd(4,16)*s,p:rnd(0,6)}));this.pet=Array.from({length:30},()=>({x:rnd(0,L),y:rnd(-L,L),v:rnd(6,12),p:rnd(0,6),c:pick(['#ffb3cf','#ff8fb8','#e2384e'])}));this.hearts=[];this.S=stars(40,L,L*.18)},
+  this.st=st;{/* una vela por cada día juntos (desde el 11 de diciembre de 2026), hasta 48 */
+    const d0=new Date(2026,11,11),hoy=new Date(),dias=Math.max(1,Math.floor((new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())-d0)/864e5)),n=Math.min(48,dias),fila=16;
+    this.cand=[];for(let i=0;i<n;i++){const r=i/fila|0,c=i%fila,enFila=Math.min(fila,n-r*fila),x0=L*.5-(enFila-1)*L*.052/2;
+      this.cand.push({x:x0+c*L*.052+(r%2)*L*.012+rnd(-.6,.6),y:G+(5+r*5.5)*s,p:rnd(0,6)})}}this.pet=Array.from({length:30},()=>({x:rnd(0,L),y:rnd(-L,L),v:rnd(6,12),p:rnd(0,6),c:pick(['#ffb3cf','#ff8fb8','#e2384e'])}));this.hearts=[];this.S=stars(40,L,L*.18)},
 draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s,G=this.G;gg.clearRect(0,0,L,L);g.drawImage(this.st,0,0);drawStars(g,gg,this.S,t);
   this.bulbs.forEach(([x,y],i)=>{const col=['#ffb3d1','#ffe39a','#cdb2ff','#ff7f9a'][i%4],a=.6+.4*Math.sin(t*2+i*1.3);px(g,x,y,col);gg.globalAlpha=a;gg.fillStyle=col;gg.fillRect(x-1,y-1,3,3);gg.globalAlpha=1});
   for(const cd of this.cand){rc(g,cd.x,cd.y-4,2,4,'#fff2e0');const f=(t*10+cd.p)%2<1;px(g,cd.x+(f?1:0),cd.y-6,'#ffd27a');px(g,cd.x,cd.y-5,'#ffffff');gg.globalAlpha=.8+.2*Math.sin(t*9+cd.p);gg.fillStyle='#ffc070';gg.fillRect(cd.x-2,cd.y-8,5,5);gg.globalAlpha=1}

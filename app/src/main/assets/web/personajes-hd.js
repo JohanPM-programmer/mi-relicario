@@ -162,6 +162,51 @@ const K_SLEEP=spr(27,13,(x,y)=>{
   if(inE(x,y,12,7.6,10.4,4.6)){if(y>10.4)return W2;if(inE(x,y,7.6,6,4,2.5))return y>7.4?O2:(y<5?O3:O);if(inE(x,y,13.8,5.4,3,1.9)||inE(x,y,3.6,8.4,2,2.4))return raya(x,0,1)?B2:B;return y>9.4?W2:W}
   return 0},KO);
 
+/* ---- Kitty echada como panecito (cabeza arriba, patitas recogidas) y estirándose ---- */
+const K_LOAF=spr(24,14,(x,y)=>{
+  if(inE(x,y,19.6,5.6,.5,.45))return inE(x,y,19.45,5.45,.13,.13)?'#ffffff':(inE(x,y,19.7,5.65,.3,.38)?B2:EY);
+  if(inE(x,y,22.55,6.75,.4,.3))return NO;
+  if(inT(x,y,[16.6,4.2],[17.2,.8],[19.2,3.4])||inT(x,y,[19.4,3.2],[21.2,.8],[21.8,4]))return inT(x,y,[17.3,3.5],[17.45,1.8],[18.6,3.1])?NO:T2;
+  if(inE(x,y,21.6,7.5,1.5,1.1))return W;
+  if(inE(x,y,19,6.2,3.6,3.1)){if(y>7.8)return W;if(y<4.6&&raya(x,0,1.3))return T2;return x>20.8&&y>6.2?T4:T}
+  if(inE(x,y,20.6,12.3,2.6,1.3))return W;
+  if(qd(x,y,[3,12.6],[8,14.2],[17,13.2],1.05))return x<7?B:O;
+  if(inE(x,y,11,9.4,8.6,4.2)){if(y>11.6)return W2;if(inE(x,y,7.4,7.8,3.6,2.3))return y>9.2?O2:(y<7?O3:O);if(inE(x,y,12.8,7.2,2.8,1.7)||inE(x,y,4,9.4,1.6,1.9))return B;return x>16?W:W}
+  return 0},KO);
+const K_STRETCH=spr(30,15,(x,y)=>{
+  if(inE(x,y,25.6,8.9,.5,.4))return inE(x,y,25.45,8.75,.13,.13)?'#ffffff':(inE(x,y,25.7,8.95,.3,.33)?B2:EY);
+  if(inE(x,y,28.4,10.1,.4,.3))return NO;
+  if(inT(x,y,[22.6,7.6],[23.4,4.4],[25.2,6.8])||inT(x,y,[25.4,6.6],[27.2,4.4],[27.8,7.4]))return T2;
+  if(inE(x,y,27.6,10.8,1.4,1))return W;
+  if(inE(x,y,25,9.4,3.5,2.9)){if(y>11)return W;if(y<7.8&&raya(x,0,1.3))return T2;return T}
+  if(y>=12.6&&y<14.4&&x>=21&&x<29.4)return x>27.8?W:(y<13.2?W2:W);
+  if(qd(x,y,[5,6.6],[1.6,1.6],[4.6,.2],1))return y<2.2?B:O;
+  for(const lx of [5.2,7.4]){if(x>=lx&&x<lx+1.6&&y>=8&&y<14.4)return y>13.4?W:W2}
+  if(seg(x,y,6.4,6.6,21.6,11.4,3.2)){const k=(x-6)/16;if(seg(x,y,7,6.8,11,8,2))return k<.3?B:O;if(y>9.8+k*2.6)return W2;return seg(x,y,13,8.6,17,10,1.6)?B:W}
+  return 0},KO);
+const KLOW=(w,h,hi)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return pegar(c,hi)};
+PJ.KITTY_LOAF=KLOW(26,16,K_LOAF);PJ.KITTY_LOAF_L=KLOW(26,16,voltear(K_LOAF));PJ.KITTY_STRETCH=KLOW(32,17,K_STRETCH);PJ.KITTY_STRETCH_L=KLOW(32,17,voltear(K_STRETCH));
+
+/* ---- Guion de Kitty: pasos que se encadenan sin saltos bruscos ----
+   pasos: {k:'caminar'|'correr'|'saltar', a:[x,y], b:[x,y], d}  {k:'sentar'|'espalda'|'echar'|'dormir'|'estirar', p:[x,y], d, izq}
+          {k:'accion', p, d, fn:(g,k,p,t)=>pos}   (p = punto de los pies, abajo al centro) */
+function kittyGuion(pasos){const total=pasos.reduce((s,f)=>s+f.d,0);
+  return {total,draw(g,t,tc,o){o=o||{};let r=((tc%total)+total)%total,f=pasos[0],i=0;for(;i<pasos.length;i++){if(r<pasos[i].d){f=pasos[i];break}r-=pasos[i].d}const k=r/f.d;
+    const dib=(sp,x,y,yo)=>{g.drawImage(sp,Math.round(x-sp.width/2),Math.round(y-sp.height+1+(yo||0)))};let x,y;
+    if(f.k==='caminar'||f.k==='correr'||f.k==='saltar'){const [ax,ay]=f.a,[bx,by]=f.b,izq=bx<ax;x=ax+(bx-ax)*k;y=ay+(by-ay)*k;
+      if(f.k==='saltar'){const yo=-Math.sin(Math.PI*k)*(f.alto||12);dib((izq?PJ.KITTY_L:PJ.KITTY)[1],x,y,yo);y+=yo}
+      else dib((izq?PJ.KITTY_L:PJ.KITTY)[(t*(f.k==='correr'?14:8)|0)%4],x,y,f.k==='correr'?-Math.abs(Math.sin(t*14))*1.5:0)}
+    else{[x,y]=f.p;const izq=!!f.izq;
+      if(f.k==='sentar')dib(PJ.KITTY_SIT,x,y);else if(f.k==='espalda')dib(PJ.KITTY_BACK,x,y);
+      else if(f.k==='echar')dib(k<.45?PJ.KITTY_SIT:(izq?PJ.KITTY_LOAF_L:PJ.KITTY_LOAF),x,y,k<.45?k*3:0);
+      else if(f.k==='loaf')dib(izq?PJ.KITTY_LOAF_L:PJ.KITTY_LOAF,x,y);
+      else if(f.k==='dormir'){const sp=PJ.KITTY_SLEEP;g.save();g.translate(x,y);if(izq)g.scale(-1,1);g.drawImage(sp,-sp.width/2,-sp.height+1);g.restore();
+        if(!o.sinZ&&(t*.6%2)<1.2){g.globalAlpha=.7;g.fillStyle='#fff';g.font='5px Nunito';g.fillText('z',x+(izq?-12:8)+(t*.6%2)*3,y-12-(t*.6%2)*5);g.globalAlpha=1}}
+      else if(f.k==='estirar'){const sp=k<.2||k>.85?(izq?PJ.KITTY_LOAF_L:PJ.KITTY_LOAF):(izq?PJ.KITTY_STRETCH_L:PJ.KITTY_STRETCH);dib(sp,x,y)}
+      else if(f.k==='accion'){const r2=f.fn(g,k,f.p,t,r);if(r2){x=r2[0];y=r2[1]}}}
+    this.pos=[x,y-8];this.paso=f;this.k=k;return this.pos}}}
+window.KittyGuion=kittyGuion;
+
 /* ===================== Pegar versiones HD a los sprites existentes ===================== */
 ['JOHAN','ALE'].forEach((k,her)=>PJ[k].forEach((s,f)=>pegar(s,lado(!!her,f))));
 ['JOHAN_B','ALE_B'].forEach((k,her)=>PJ[k].forEach((s,f)=>pegar(s,espaldas(!!her,f))));
