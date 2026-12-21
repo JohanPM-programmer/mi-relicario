@@ -292,7 +292,14 @@ function mostrarBienv(){bienv.classList.add('on');verPaso(0)}
 bienv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-sig'))verPaso(paso+1);if(b.hasAttribute('data-app')&&NAT)Android.permiso('app');if(b.hasAttribute('data-perm')){const tp=b.dataset.tipo;const chk={musica:'tieneMusica',burbuja:'tieneBurbuja',uso:'tieneUso'}[tp];if(NAT&&chk&&!Android[chk]()){Android.permiso(tp);return}if(NAT&&tp==='bateria'&&!b.classList.contains('ok')){Android.permiso('bateria')}b.textContent='¡Listo! ✓';b.classList.add('ok');setTimeout(()=>verPaso(paso+1),700)}if(b.hasAttribute('data-fin')){bienv.classList.remove('on');store.set('bienvenida',true)}});
 bienv.querySelectorAll('[data-perm]').forEach(b=>b.dataset.t=b.textContent);
 $('verBienv').addEventListener('click',()=>{abrir(false);bienv.querySelectorAll('[data-perm]').forEach(b=>{b.classList.remove('ok');b.textContent=b.dataset.t});mostrarBienv()});
-cv.addEventListener('pointerdown',e=>{if(!scene||!scene.tap)return;const r=cv.getBoundingClientRect();scene.tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+/* toques y arrastre: las escenas con arrastrar() se pueden girar con el dedo; el toque cuenta solo si casi no se movió */
+let arr=null;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{if(!scene)return;const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
+  if(scene.arrastrar){arr={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,nx,ny,mov:false,w:r.width};try{cv.setPointerCapture(e.pointerId)}catch(_){}}else if(scene.tap)scene.tap(nx,ny)});
+cv.addEventListener('pointermove',e=>{if(!arr||!scene||!scene.arrastrar)return;if(Math.hypot(e.clientX-arr.x0,e.clientY-arr.y0)>8)arr.mov=true;
+  if(arr.mov)scene.arrastrar((e.clientX-arr.x)/arr.w,(e.clientY-arr.y)/arr.w);arr.x=e.clientX;arr.y=e.clientY});
+const finArr=()=>{if(!arr)return;if(scene){if(!arr.mov&&scene.tap)scene.tap(arr.nx,arr.ny);if(scene.soltar)scene.soltar()}arr=null};
+cv.addEventListener('pointerup',finArr);cv.addEventListener('pointercancel',finArr);
 function mensaje(){const m=$('msg');if(!m)return;const d0=new Date(2026,11,11),n=new Date(),dias=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/864e5)+1;
   const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];m.textContent=`Hoy ${n.getDate()} de ${meses[n.getMonth()]} · día ${dias} juntos`;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
 
