@@ -71,6 +71,35 @@ function renderMesh(g,M,rotY,tilt,cx,cy,S,lw){const V=M.V,n=V.length/3,P=M._p&&M
     const c=q[4],col=`rgb(${Math.min(255,c[0]*sh)|0},${Math.min(255,c[1]*sh)|0},${Math.min(255,c[2]*sh)|0})`;g.fillStyle=col;g.strokeStyle=col;
     g.beginPath();g.moveTo(R[q[0]*2],R[q[0]*2+1]);g.lineTo(R[q[1]*2],R[q[1]*2+1]);g.lineTo(R[q[2]*2],R[q[2]*2+1]);g.lineTo(R[q[3]*2],R[q[3]*2+1]);g.closePath();g.fill();g.stroke()}}
 
+/* ===== Ramo con WebGL: la tarjeta gráfica dibuja el 3D, nítido y fluido aunque gire completo ===== */
+function GLRamo(size){const cv=document.createElement('canvas');cv.width=cv.height=size;
+  const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return null;
+  const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute float hi;uniform float ry,tl;varying vec3 vc;varying vec3 vn;varying float vh;varying float vz;
+    void main(){float a=cos(ry),b=sin(ry),ct=cos(tl),st=sin(tl);
+      float x1=p.x*a+p.z*b,z1=-p.x*b+p.z*a,y2=p.y*ct-z1*st,z2=p.y*st+z1*ct;
+      float nx=n.x*a+n.z*b,nz1=-n.x*b+n.z*a,ny=n.y*ct-nz1*st,nz=n.y*st+nz1*ct;
+      vc=c;vn=vec3(nx,ny,nz);vh=hi;vz=z2;float w=3.0+z2;gl_Position=vec4(x1*2.04,0.24*w+y2*2.04,(z2*0.25)*w,w);}`;
+  const fs=`precision mediump float;uniform vec3 lv;varying vec3 vc;varying vec3 vn;varying float vh;varying float vz;
+    void main(){vec3 n=normalize(vn);float d=dot(n,lv);float sh=0.52+0.66*abs(d);if(!gl_FrontFacing)sh*=0.9;if(vh>0.5)sh*=1.12;
+      vec3 col=min(vec3(1.0),vc*sh);float rim=pow(1.0-abs(n.z),3.0)*0.18;col+=vec3(1.0,0.82,0.92)*rim;
+      col+=vec3(1.0,0.9,0.95)*pow(max(0.0,abs(d)),24.0)*0.18;gl_FragColor=vec4(min(col,vec3(1.0)),1.0);}`;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const loc={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),c:gl.getAttribLocation(pr,'c'),hi:gl.getAttribLocation(pr,'hi'),ry:gl.getUniformLocation(pr,'ry'),tl:gl.getUniformLocation(pr,'tl'),lv:gl.getUniformLocation(pr,'lv')};
+  const vb=gl.createBuffer(),ib=gl.createBuffer();let count=0;
+  gl.uniform3f(loc.lv,LV[0],LV[1],LV[2]);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clearColor(0,0,0,0);
+  return {cv,
+    subir(M){const V=M.V,Q=M.Q,nq=Q.length,D=new Float32Array(nq*4*10),I=new Uint16Array(nq*6);
+      for(let i=0;i<nq;i++){const q=Q[i],A=q[0]*3,B=q[1]*3,Dd=q[3]*3;
+        const e1x=V[B]-V[A],e1y=V[B+1]-V[A+1],e1z=V[B+2]-V[A+2],e2x=V[Dd]-V[A],e2y=V[Dd+1]-V[A+1],e2z=V[Dd+2]-V[A+2];
+        let nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+        for(let j=0;j<4;j++){const v=q[j]*3,o=(i*4+j)*10;D[o]=V[v];D[o+1]=V[v+1];D[o+2]=V[v+2];D[o+3]=nx;D[o+4]=ny;D[o+5]=nz;D[o+6]=q[4][0]/255;D[o+7]=q[4][1]/255;D[o+8]=q[4][2]/255;D[o+9]=q[5]?1:0}
+        const b=i*4,k=i*6;I[k]=b;I[k+1]=b+1;I[k+2]=b+2;I[k+3]=b;I[k+4]=b+2;I[k+5]=b+3}
+      gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,D,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.DYNAMIC_DRAW);count=I.length;
+      const F=40;gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,F,0);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,F,12);
+      gl.enableVertexAttribArray(loc.c);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,F,24);gl.enableVertexAttribArray(loc.hi);gl.vertexAttribPointer(loc.hi,1,gl.FLOAT,false,F,36)},
+    dibujar(ry,tl){gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.ry,ry);gl.uniform1f(loc.tl,tl);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)}}}
+
 /* versión rápida para girar en tiempo real: colores cuantizados y caras seguidas del mismo color en un solo trazo */
 const _colC=new Map();
 function renderMeshFast(g,M,rotY,tilt,cx,cy,S,lw){const V=M.V,n=V.length/3,P=M._p&&M._p.length===n*3?M._p:(M._p=new Float32Array(n*3)),R=M._r&&M._r.length===n*2?M._r:(M._r=new Float32Array(n*2));
@@ -134,7 +163,7 @@ build(b){const base=[0,-.98,0];return merge([
 init(w,h){const d=DPR();this.W=Math.round(w*d);[this.cv,this.g]=mk(this.W,this.W);this.M=this.build(0);this.done=false;
   this.bok=Array.from({length:18},()=>({x:rnd(0,w),y:rnd(0,h),r:rnd(w*.03,w*.1),v:rnd(2,6),c:pick(['255,170,210','210,170,255','255,210,235'])}));
   this.sp=Array.from({length:22},()=>({x:rnd(.1,.9),y:rnd(.05,.8),p:rnd(0,6),s:rnd(.5,1)}));
-  this.fall=[];this.lt=null},
+  this.fall=[];this.lt=null;this.gl=undefined;this.Mv=null;this.rc=null},
 draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const W=this.W,g=this.g;this.cw=w;
   const bg=c.createRadialGradient(w*.5,h*.38,0,w*.5,h*.45,w*.85);bg.addColorStop(0,'#6a3570');bg.addColorStop(.55,'#3a1a45');bg.addColorStop(1,'#1c0d26');c.fillStyle=bg;c.fillRect(0,0,w,h);
   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const a=-.5+i*.22+Math.sin(t*.15+i)*.05;c.fillStyle=`rgba(255,215,235,${.035+.015*Math.sin(t*.5+i)})`;c.beginPath();c.moveTo(w*.15,-h*.05);c.lineTo(w*.15+Math.cos(a+1.2)*h*1.4,-h*.05+Math.sin(a+1.2)*h*1.4);c.lineTo(w*.15+Math.cos(a+1.32)*h*1.4,-h*.05+Math.sin(a+1.32)*h*1.4);c.fill()}c.restore();
@@ -146,18 +175,29 @@ draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const W=
   {const gr=c.createRadialGradient(w*.5,h*.36,0,w*.5,h*.36,w*.42);gr.addColorStop(0,`rgba(255,190,225,${.1+.05*Math.sin(t*.9)})`);gr.addColorStop(1,'rgba(255,190,225,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)}
   /* el ramo se pregraba en 28 ángulos (así no se recalcula el 3D en cada cuadro y va fluido) */
   /* giro 3D de verdad: da vueltas solo y Ale lo puede girar con el dedo (con inercia) */
-  if(this.ang==null){this.ang=-.4;this.vel=.32;this.tilt=-.22}
+  if(this.ang==null){this.ang=-.4;this.vel=.55;this.tilt=-.22}
   this.sway=(this.sway||0)*Math.pow(.25,dt);
-  if(!this.drag){this.vel+=(.32-this.vel)*Math.min(1,dt*.9);this.ang+=this.vel*dt;this.tilt+=(-.22-this.tilt)*Math.min(1,dt*1.2)}
+  if(!this.drag){this.vel+=(.55-this.vel)*Math.min(1,dt*.9);this.ang+=this.vel*dt;this.tilt+=(-.22-this.tilt)*Math.min(1,dt*1.2)}
   const ang=this.ang+Math.sin(t*9)*this.sway;
-  const RW=Math.min(W,520);if(!this.rc){[this.rc,this.rg]=mk(RW,RW);[this.gc,this.gg]=mk(Math.round(RW/7),Math.round(RW/7))}
-  if(this.lr==null||t-this.lr>=1/31||t<this.lr||this.drag||!this.done){this.lr=t;const g2=this.rg;g2.clearRect(0,0,RW,RW);renderMeshFast(g2,this.M,ang,this.tilt,RW/2,RW*.38,RW*.34,RW/900);
-    const gg=this.gg,gw=this.gc.width;gg.clearRect(0,0,gw,gw);gg.imageSmoothingEnabled=true;gg.drawImage(this.rc,0,0,gw,gw)}
-  c.imageSmoothingEnabled=true;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(this.gc,-w*.02,-h*.02,w*1.04,h*1.04);c.restore();
-  c.drawImage(this.rc,0,0,w,h);
+  /* WebGL (si el celular no lo tiene, se usa el dibujo normal a 30 cuadros por segundo) */
+  if(this.gl===undefined){try{this.gl=GLRamo(Math.min(1100,Math.round(W)))}catch(e){this.gl=null}
+    const gs=Math.round((this.gl?this.gl.cv.width:W)/8);[this.gc,this.gg]=mk(gs,gs)}
+  let src;
+  if(this.gl){if(this.Mv!==this.M){this.gl.subir(this.M);this.Mv=this.M}this.gl.dibujar(ang,this.tilt);src=this.gl.cv}
+  else{const RW=Math.min(W,560);if(!this.rc)[this.rc,this.rg]=mk(RW,RW);
+    if(this.lr==null||t-this.lr>=1/31||t<this.lr||this.drag||!this.done){this.lr=t;this.rg.clearRect(0,0,RW,RW);renderMeshFast(this.rg,this.M,ang,this.tilt,RW/2,RW*.38,RW*.34,RW/900)}src=this.rc}
+  /* brillo suave: el ramo achicado y agrandado de nuevo (barato), centrado justo detrás */
+  {const gg=this.gg,gw=this.gc.width;gg.clearRect(0,0,gw,gw);gg.imageSmoothingEnabled=true;gg.drawImage(src,0,0,gw,gw);
+    c.save();c.imageSmoothingEnabled=true;c.globalCompositeOperation='lighter';c.globalAlpha=.22+.06*Math.sin(t*.9);c.drawImage(this.gc,0,0,w,h);c.restore()}
+  c.imageSmoothingEnabled=true;c.drawImage(src,0,0,w,h);
   /* punto real de la flor de arriba, para que la mariposa se pose en ella aunque gire */
   {const x=0,y=.74,z=-.12,a=Math.cos(ang),b=Math.sin(ang),ct=Math.cos(this.tilt),st=Math.sin(this.tilt),x1=x*a+z*b,z1=-x*b+z*a,y2=y*ct-z1*st,z2=y*st+z1*ct,k=3/(3+z2);this.flor=[w*(.5+x1*.34*k),h*(.38-y2*.34*k)]}
   if(this.done&&!this.usado){this.hint=(this.hint||0)+dt;const hk=clamp(Math.min((this.hint-1)/1,(7-this.hint)/1),0,1);if(hk>0){c.save();c.globalAlpha=hk*.85;c.textAlign='center';c.fillStyle='#ffe8f5';c.font=`${(w*.038).toFixed(0)}px sans-serif`;const ox=Math.sin(this.hint*3)*w*.02;c.fillText('\u2190  gíralo con tu dedo  \u2192',w*.5+ox,h*.875);c.restore()}}
+  c.save();c.globalCompositeOperation='lighter';for(const s of this.sp){const a=Math.max(0,Math.sin(t*1.4+s.p))*clamp((t-2)/2,0,1);if(a<.05)continue;const x=s.x*w+Math.sin(t*.3+s.p)*8,y=s.y*h-((t*6+s.p*30)%40),R=w*.012*s.s*(.6+a);
+    const gr=c.createRadialGradient(x,y,0,x,y,R*2.2);gr.addColorStop(0,`rgba(255,240,250,${a*.9})`);gr.addColorStop(1,'rgba(255,200,230,0)');c.fillStyle=gr;c.fillRect(x-R*2.2,y-R*2.2,R*4.4,R*4.4);
+    c.strokeStyle=`rgba(255,245,252,${a*.8})`;c.lineWidth=1;c.beginPath();c.moveTo(x-R*1.6,y);c.lineTo(x+R*1.6,y);c.moveTo(x,y-R*1.6);c.lineTo(x,y+R*1.6);c.stroke()}c.restore();
+  if(t>4&&Math.random()<dt*1.1)this.fall.push({x:w*rnd(.3,.7),y:h*rnd(.15,.35),a:rnd(0,6),v:rnd(12,22),c:pick(['#ffb3cf','#ff9cc8','#ffd6e6','#e2384e'])});
+  for(let i=this.fall.length-1;i>=0;i--){const f=this.fall[i];f.y+=f.v*dt;f.x+=Math.sin(f.y*.03)*14*dt;f.a+=dt*2;c.save();c.globalAlpha=clamp((h*.86-f.y)/(h*.2),0,1);c.translate(f.x,f.y);c.scale(Math.cos(f.a),1);c.fillStyle=f.c;c.beginPath();c.ellipse(0,0,w*.014,w*.008,f.a*.5,0,7);c.fill();c.restore();if(f.y>h*.88)this.fall.splice(i,1)}
   /* mariposa que llega, se posa en un lirio y se va */
   if(this.done){this.nextMar=(this.nextMar==null?rnd(8,14):this.nextMar)-dt;if(this.nextMar<=0&&!this.mar){this.mar={k:0};this.nextMar=rnd(22,36)}}
   if(this.mar){const m=this.mar;m.k+=dt;let x,y,fl;const L1=this.flor||[w*.5,h*.12];
