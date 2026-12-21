@@ -209,7 +209,7 @@ draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const W=
     c.fillStyle='#3a2340';c.fillRect(-ws*.08,-ws*.55,ws*.16,ws*1.1);c.restore();if(m.k>14)this.mar=null}
   const k2=clamp((t-4.5)/2,0,1);if(k2>0){c.save();c.globalAlpha=k2;c.textAlign='center';c.shadowColor='#ff9ad5';c.shadowBlur=12;c.fillStyle='#ffe8f5';c.font=`${(w*.075).toFixed(0)}px 'Dancing Script',cursive`;c.fillText('para Ale',w*.5,h*.955);c.restore()}
 },
-arrastrar(dx,dy){this.drag=true;this.td=performance.now();this.usado=true;this.ang+=dx*5;this.vel=this.vel*.5+dx*5*30*.5;this.tilt=clamp(this.tilt+dy*2,-.7,.25)},
+arrastrar(dx,dy){this.drag=true;this.td=performance.now();this.usado=true;this.ang-=dx*5;this.vel=this.vel*.5-dx*5*30*.5;this.tilt=clamp(this.tilt-dy*2,-.7,.25)},
 soltar(){this.drag=false;this.vel=performance.now()-(this.td||0)>120?0:clamp(this.vel,-6,6)},
 tap(nx,ny){this.sway=.22;this.W2=this.W2||1;for(let i=0;i<7;i++)this.fall.push({x:(nx+rnd(-.08,.08))*(this.cw||300),y:(ny+rnd(-.05,.05))*(this.cw||300),a:rnd(0,6),v:rnd(14,24),c:pick(['#ffb3cf','#ff9cc8','#ffd6e6','#e2384e'])})}};
 
