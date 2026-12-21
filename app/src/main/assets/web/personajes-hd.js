@@ -27,9 +27,7 @@ function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1
     /* --- cara --- */
     if(enCabeza&&x>6.2&&y>5.2&&y<11.6){
       if(her){ /* lentes cat-eye */
-        if(seg(x,y,5.9,6.75,8.5,6.75,.22))return GL;
         const ring=inE(x,y,9.55,7.45,1.3,1.05)&&!inE(x,y,9.55,7.5,.88,.66);if(ring)return y<7.1?GL:GLD;
-        if(seg(x,y,8.25,6.6,8.1,5.75,.24))return GL;
         if(seg(x,y,9.1,6.85,10.3,6.65,.13))return OL;}
       if(inE(x,y,9.45,7.45,.4,.72))return inE(x,y,9.35,7.05,.16,.2)?'#ffffff':'#24161d';
       if(!her&&seg(x,y,8.4,5.95,10.4,5.6,.28))return HR;
@@ -48,7 +46,7 @@ function lado(her,f){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=[1
     }else{
       const puntas=inE(x,y,5.2,2.1,1.9,1.05)||inE(x,y,8.1,2,1.7,.95)||inT(x,y,[2.2,3.8],[1.3,2.6],[3.4,2.8])||inT(x,y,[9.6,2],[11,1.7],[10.4,3.2])||inT(x,y,[2,8.8],[1.5,10.2],[2.9,9.4]);
       const flequillo=enCabeza&&x>6.6&&y<5.35+.55*Math.sin(x*4.1+1)&&x<11.4;
-      const arriba=enCabeza&&(y<4.5||x<5.2);
+      const arriba=enCabeza&&(y<4.5||x<5.2||(x<7.2&&y<6.9)||(x>=6.3&&x<6.95&&y<8.6));
       if(puntas||flequillo||arriba)return peloJ(x,y,6.2)}
     /* oreja */
     if(inE(x,y,5.75,7.9,.72,.98))return inE(x,y,5.85,7.95,.32,.5)?SK3:SK;
@@ -81,8 +79,9 @@ function espaldas(her,f){const c=her?C.A:C.J,lift=[[0,1.4],[0,0],[1.4,0],[0,0]][
     if(her&&(inE(x,y,5.4,1.9,1.15,.85)||inE(x,y,7.6,1.9,1.15,.85)))return inE(x,y,6.5,1.95,.5,.5)?'#e05a8a':'#ff7fae';
     if(her&&(seg(x,y,1.6,6.6,2.3,6.6,.2)||seg(x,y,10.7,6.6,11.4,6.6,.2)))return GL;
     const cab=inE(x,y,6.5,6.5,4.7,4.9);
-    if(!her&&(cab||inE(x,y,4.4,2.2,1.8,1.05)||inE(x,y,8.4,2.1,1.8,1)||inT(x,y,[1.8,4],[1.1,2.9],[3.2,3.1])||inT(x,y,[11.2,4],[11.9,2.9],[9.8,3.1])||inT(x,y,[2.2,9.6],[1.8,11],[3.6,10.2])||inT(x,y,[10.8,9.6],[11.2,11],[9.4,10.2])))
+    if(!her&&((cab&&y<9.3-Math.max(0,Math.abs(x-6.5)-2.6)*.9)||inE(x,y,4.4,2.2,1.8,1.05)||inE(x,y,8.4,2.1,1.8,1)||inT(x,y,[1.8,4],[1.1,2.9],[3.2,3.1])||inT(x,y,[11.2,4],[11.9,2.9],[9.8,3.1])))
       return peloJ(x,y,6.5);
+    if(!her&&cab)return y>10.2?SK2:SK;
     if(her&&(cab||(y>6&&y<16.6+.6*Math.sin(x*2.4)&&Math.abs(x-6.5)<4-Math.max(0,y-13)*.25)))return peloA(x,y,8.6);
     if((Y=>Y)(0)===0&&(inE(x,y,1.7,7.6,.6,.9)||inE(x,y,11.3,7.6,.6,.9)))return SK;
     if(x>=5.6&&x<7.4&&y>=11&&y<12.4)return SK2;
@@ -148,10 +147,11 @@ const K_BACK=spr(16,20,(x,y)=>{
   if(inE(x,y,8,14.6,6,5.4)&&y>8.6){if(x>=7.2&&x<=8.8&&y<12.4)return T2;if(inE(x,y,4.8,13.6,2.7,3.7))return x<3.4?O2:(y<12?O3:O);if(inE(x,y,11.2,12.6,2.2,2.8))return raya(y,0,1)?B2:B;return y>18?W2:W}
   return 0},KO);
 const K_SLEEP=spr(27,13,(x,y)=>{
-  if(qd(x,y,[18.8,7.3],[19.6,7.9],[20.5,7.2],.17)||qd(x,y,[21.9,7.2],[22.8,7.9],[23.6,7.3],.17))return '#4a2c3c';
-  if(inE(x,y,24.3,9.1,.4,.3))return NO;
+  if(qd(x,y,[18.9,7.1],[19.6,7.75],[20.3,7.1],.13)||qd(x,y,[22,7.1],[22.7,7.75],[23.4,7.1],.13))return T2;
+  if(inT(x,y,[20.85,8.35],[21.75,8.35],[21.3,8.9]))return NO;
+  if(seg(x,y,21.3,8.9,21.3,9.4,.09))return T2;
   if(inT(x,y,[17.6,5],[18.2,1.6],[20.4,3.8])||inT(x,y,[21.6,3.6],[23.6,1.6],[24.2,5.2]))return inT(x,y,[18.3,4.4],[18.5,2.8],[19.7,3.8])?NO:T2;
-  if(inE(x,y,21,7.4,3.9,3.4)){if(y>8.6)return W;if(inE(x,y,21.3,6.2,.5,1.6))return W;if(y<5.4&&raya(x,0,1.3))return T2;return T}
+  if(inE(x,y,21,7.4,3.9,3.4)){if(inE(x,y,21.3,9.3,2.1,1.5))return W;if(inT(x,y,[21.3,4.9],[20.7,8.2],[21.9,8.2]))return W;if(y<5.2&&(seg(x,y,20.4,4.1,20.6,5.2,.13)||seg(x,y,22.2,4.1,22,5.2,.13)))return T2;if(x>23.6&&y>7)return T4;return T}
   if(qd(x,y,[2.6,8.4],[7,13.6],[18,11.4],1.15))return x<8?B:x<13?(y>10?O2:O):W;
   if(inE(x,y,12,7.6,10.4,4.6)){if(y>10.4)return W2;if(inE(x,y,7.6,6,4,2.5))return y>7.4?O2:(y<5?O3:O);if(inE(x,y,13.8,5.4,3,1.9)||inE(x,y,3.6,8.4,2,2.4))return raya(x,0,1)?B2:B;return y>9.4?W2:W}
   return 0},KO);
