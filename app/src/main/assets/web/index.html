@@ -59,7 +59,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 .proto-n{margin:0;text-align:center;font-size:12px;color:var(--soft);font-weight:700}
 #anuncio{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(160deg,#ffd6e6,#e6d6ff);text-align:center;padding:20px}
 #anuncio.on{display:flex}
-#anuncio img{width:46%;animation:bop 1.1s ease-in-out infinite}
+#anuncio canvas{width:78%;aspect-ratio:10/7;border-radius:18px;image-rendering:pixelated;box-shadow:0 6px 18px #b0457e33}
 #anuncio p{margin:0;font-weight:800;color:#6a3a5c;font-size:17px}
 #anuncio small{color:#8a5a7c;font-weight:700}
 #anuncio .dots span{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#e07aa8;animation:dot 1.2s infinite}
@@ -129,7 +129,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 #msg.on{animation:msg 5.5s ease forwards}
 @keyframes msg{0%{opacity:0;transform:translateY(-6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 </style>
-<div id="card"><canvas id="art" aria-label="Escena animada"></canvas><div id="anuncio"><img src="img/kitty-icono.png" alt=""><p>Un momentito…</p><small>Kitty espera contigo a que vuelva tu música</small><div class="dots"><span></span><span></span><span></span></div></div><button id="fondos" aria-label="Elegir fondo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button></div>
+<div id="card"><canvas id="art" aria-label="Escena animada"></canvas><div id="anuncio"><canvas id="anunCv" aria-label="Kitty"></canvas><p>Un momentito…</p><small id="anunTxt">Kitty espera contigo a que vuelva tu música</small><div class="dots"><span></span><span></span><span></span></div></div><button id="fondos" aria-label="Elegir fondo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button></div>
 
 <style>
 .info{display:flex;flex-direction:column;gap:2px;padding:0 2px}
@@ -193,6 +193,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <script src="personajes.js"></script>
 <script src="kitty.js"></script>
 <script src="personajes-hd.js"></script>
+<script src="anuncio-kitty.js"></script>
 <script src="escenas.js"></script>
 <script src="escenas-img.js"></script>
 <script src="escenas-3d.js"></script>
@@ -242,7 +243,7 @@ function setScene(){const forced=SCENES.findIndex(sc=>(sc.fecha&&sc.fecha!=='mes
 function pintarLista(){const ul=$('lista');if(!ul)return;$('mAle').setAttribute('aria-pressed',modo==='aleatorio');$('mFijo').setAttribute('aria-pressed',modo==='fijo');
   ul.innerHTML=SCENES.map((sc,i)=>sc.id==='cumple'&&!okScene(sc)?`<li><button class="bloq" data-bloq><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>Cumpleaños 🔒<em>sorpresa · faltan ${diasCumple()} días</em></span></button></li>`:`<li><button data-k="${i}" class="${i===lastScene?'cur':''}"><i style="background:${sc.pal.bg};border-color:${sc.pal.ac}"></i><span>${NOMBRES[sc.id]||sc.id}${sc.fecha?'<em>especial</em>':''}${modo==='fijo'&&sc.id===fijo?'<b>fijo</b>':''}</span></button></li>`).join('')}
 function change(dir){cv.classList.add('fade');setTimeout(()=>{const was=SONGS[si].ad;si=(si+dir+SONGS.length)%SONGS.length;pos=0;showSong();if(!SONGS[si].ad&&!was)setScene();else if(!SONGS[si].ad&&was){}cv.classList.remove('fade')},450)}
-function showSong(){const s=SONGS[si];$('title').textContent=s.ad?'Anuncio':s.t;$('artist').textContent=s.ad?'Tu música vuelve en un ratito':s.a;$('dur').textContent=fmt(s.d);$('seek').max=s.d;$('anuncio').classList.toggle('on',!!s.ad);$('next').disabled=$('prev').disabled=$('seek').disabled=!!s.ad;}
+function showSong(){const s=SONGS[si];$('title').textContent=s.ad?'Anuncio':s.t;$('artist').textContent=s.ad?'Tu música vuelve en un ratito':s.a;$('dur').textContent=fmt(s.d);$('seek').max=s.d;$('anuncio').classList.toggle('on',!!s.ad);if(s.ad)AnuncioKitty.empezar($('anunCv'),$('anunTxt'));else AnuncioKitty.parar();$('next').disabled=$('prev').disabled=$('seek').disabled=!!s.ad;}
 function setPlay(v){playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Reproducir');
   $('pico').innerHTML=v?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5v14l11-7z"/>';}
 
