@@ -215,6 +215,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 const SCENES=window.ESCENAS;
 const NAT=!!window.Android;
+/* modo pruebas (el de Johan): todos los fondos especiales desbloqueados para revisarlos */
+try{window.PREVIEW_ESPECIALES=NAT&&!!Android.esPruebas&&Android.esPruebas()}catch(_){}
 if(NAT){document.documentElement.classList.add('nat')}
 const SONGS=[
  {t:'Die With A Smile',a:'Lady Gaga, Bruno Mars',d:252},
@@ -307,6 +309,9 @@ $('lista').addEventListener('click',e=>{{const bq=e.target.closest('[data-bloq]'
     g.restore();
     if(P&&P.ABRAZO){const im=P.ABRAZO._hd||P.ABRAZO,k=P.ABRAZO._hd?1:2;g.save();g.scale(4,4);g.clip(hp);g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
       const sc=4*k;g.drawImage(im,0,0,im.width,Math.round(im.height*.7),200-im.width*sc/2,122,im.width*sc,Math.round(im.height*.7)*sc);g.restore()}
+    {const foto=new Image(),nav=new Date().getMonth()===11;foto.onload=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,400,400);g.scale(4,4);g.clip(hp);g.setTransform(1,0,0,1,0,0);
+        g.imageSmoothingEnabled=true;const k=Math.max(400/foto.width,400/foto.height)*.76,fw=foto.width*k,fh=foto.height*k;g.drawImage(foto,(400-fw)/2,(400-fh)/2+18,fw,fh);g.restore();cv.style.imageRendering='auto'};
+      foto.onerror=()=>{if(nav&&!foto.dataset.otra){foto.dataset.otra=1;foto.src='img/relicario.jpg'}};foto.src=nav?'img/relicario-navidad.jpg':'img/relicario.jpg'}
     const hoy=new Date(),d0=new Date(2026,11,11),n=Math.floor((new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())-d0)/864e5),m=hoy.getMonth(),dd=hoy.getDate(),y=hoy.getFullYear(),meses=(y-2026)*12+(m-11);
     let t;if(m===5&&dd===5)t='¡Feliz cumpleaños, mi amor! 🎂';else if(m===11&&dd===11&&y>2026)t=(y-2026===1?'Feliz primer aniversario 💗':'Feliz aniversario 💗');else if(dd===11&&meses>0)t=meses===1?'Hoy cumplimos 1 mes 💗':'Hoy cumplimos '+meses+' meses 💗';
       else if(m===11&&dd===31)t='Feliz fin de año, amor ✨';else if(m===0&&dd===1)t='Feliz año nuevo, amor ✨';else if(n<=0)t='Nuestro primer día 💗';else t=(n===1?'1 día juntos':n+' días juntos')+' 💗';
@@ -367,7 +372,7 @@ if(NAT){
     progreso(p){$('upd').classList.add('bajando');$('updBar').style.width=p+'%';$('updTxt').textContent=p>=100?'Listo, toca Instalar':'Descargando… '+p+'%';$('updBtn').disabled=p<100;if(p>=100)$('updBtn').textContent='Instalar'},
     errorDescarga(){$('updTxt').textContent='No se pudo descargar, prueba otra vez';$('updBtn').disabled=false;$('updBtn').textContent='Reintentar';$('upd').classList.remove('bajando')}
   };
-  {let n=0,tt;$('title')&&document.querySelector('.proto').addEventListener('click',()=>{n++;clearTimeout(tt);tt=setTimeout(()=>n=0,1500);if(n>=7){n=0;const on=Android.cambiarPruebas();toast(on?'Modo pruebas activado: recibirás mini actualizaciones':'Modo pruebas desactivado')}})}
+  {let n=0,tt;$('title')&&document.querySelector('.proto').addEventListener('click',()=>{n++;clearTimeout(tt);tt=setTimeout(()=>n=0,1500);if(n>=7){n=0;const on=Android.cambiarPruebas();window.PREVIEW_ESPECIALES=on;pintarLista();toast(on?'Modo pruebas activado: mini actualizaciones y todos los fondos desbloqueados':'Modo pruebas desactivado')}})}
   $('updBtn').addEventListener('click',()=>{const b=$('updBtn');if(b.disabled)return;b.disabled=true;$('upd').classList.add('bajando');$('updTxt').textContent='Preparando la descarga…';Android.actualizar()});
 }
 size();showSong();setScene();requestAnimationFrame(frame);
