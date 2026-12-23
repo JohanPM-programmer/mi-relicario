@@ -192,7 +192,6 @@ draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const W=
   c.imageSmoothingEnabled=true;c.drawImage(src,0,0,w,h);
   /* punto real de la flor de arriba, para que la mariposa se pose en ella aunque gire */
   {const x=0,y=.74,z=-.12,a=Math.cos(ang),b=Math.sin(ang),ct=Math.cos(this.tilt),st=Math.sin(this.tilt),x1=x*a+z*b,z1=-x*b+z*a,y2=y*ct-z1*st,z2=y*st+z1*ct,k=3/(3+z2);this.flor=[w*(.5+x1*.34*k),h*(.38-y2*.34*k)]}
-  if(this.done&&!this.usado){this.hint=(this.hint||0)+dt;const hk=clamp(Math.min((this.hint-1)/1,(7-this.hint)/1),0,1);if(hk>0){c.save();c.globalAlpha=hk*.85;c.textAlign='center';c.fillStyle='#ffe8f5';c.font=`${(w*.038).toFixed(0)}px sans-serif`;const ox=Math.sin(this.hint*3)*w*.02;c.fillText('\u2190  gíralo con tu dedo  \u2192',w*.5+ox,h*.875);c.restore()}}
   c.save();c.globalCompositeOperation='lighter';for(const s of this.sp){const a=Math.max(0,Math.sin(t*1.4+s.p))*clamp((t-2)/2,0,1);if(a<.05)continue;const x=s.x*w+Math.sin(t*.3+s.p)*8,y=s.y*h-((t*6+s.p*30)%40),R=w*.012*s.s*(.6+a);
     const gr=c.createRadialGradient(x,y,0,x,y,R*2.2);gr.addColorStop(0,`rgba(255,240,250,${a*.9})`);gr.addColorStop(1,'rgba(255,200,230,0)');c.fillStyle=gr;c.fillRect(x-R*2.2,y-R*2.2,R*4.4,R*4.4);
     c.strokeStyle=`rgba(255,245,252,${a*.8})`;c.lineWidth=1;c.beginPath();c.moveTo(x-R*1.6,y);c.lineTo(x+R*1.6,y);c.moveTo(x,y-R*1.6);c.lineTo(x,y+R*1.6);c.stroke()}c.restore();

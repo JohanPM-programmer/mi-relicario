@@ -101,6 +101,8 @@ class BloqueoActivity : ComponentActivity() {
         setContentView(web)
         WindowCompat.getInsetsController(window, web).apply {
             hide(WindowInsetsCompat.Type.navigationBars())
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
             systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         ViewCompat.setOnApplyWindowInsetsListener(web) { _, ins ->
@@ -203,6 +205,12 @@ class BloqueoActivity : ComponentActivity() {
             try { startActivity(seg) } catch (_: Exception) {
                 try { startActivity(Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
             }
+        }
+        /** Tras un rato sin tocar: cerrar para que la pantalla de bloqueo normal apague la pantalla
+         *  (al volver a encenderla, el relicario aparece otra vez). */
+        @JavascriptInterface fun dormir() = runOnUiThread {
+            val pm = getSystemService(android.os.PowerManager::class.java)
+            if (pm?.isInteractive == true) { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out) }
         }
         @JavascriptInterface fun brillo(tenue: Boolean) = runOnUiThread {
             window.attributes = window.attributes.apply {

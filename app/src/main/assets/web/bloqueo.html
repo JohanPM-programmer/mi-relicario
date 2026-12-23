@@ -48,7 +48,6 @@ body.conn #hora{font-size:min(56px,7.5vh)}body.conn #juntos{font-size:19px}
 <div id="fondo"></div>
 <div id="todo">
   <div id="hora">--:--</div><div id="fecha"></div><div id="juntos"></div>
-  <div id="estado"><span class="pil" id="pCarga"><svg width="16" height="12" viewBox="0 0 16 12"><rect x=".75" y=".75" width="12.5" height="10.5" rx="2.4" fill="none" stroke="#ffd6ea" stroke-width="1.5"/><rect x="14" y="4" width="1.6" height="4" rx=".8" fill="#ffd6ea"/><rect id="bNivel" x="2.4" y="2.4" width="9.2" height="7.2" rx="1.2" fill="#ffd6ea"/><path d="M7.6 2.6 5.4 6.4h2l-.6 3 2.5-4H7.3z" fill="#7a2c55"/></svg><b id="tCarga"></b></span><span class="pil" id="pAlarma"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffd6ea" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l3-2.5M20 5l-3-2.5"/></svg><b id="tAlarma"></b></span></div>
   <div id="notifs"></div>
   <div id="card"><canvas id="art"></canvas><canvas id="anun"></canvas></div>
   <div id="info"><div id="titulo">Mi Relicario</div><div id="artista"></div><div id="barra"><i id="prog"></i></div></div>
@@ -108,16 +107,14 @@ function notifs(){try{const o=JSON.parse(A.notifs()),e=$('notifs'),it=(o.items||
   if(o.n>0&&!it.length)document.body.classList.remove('conn')}catch(_){}}
 $('notifs').addEventListener('click',ev=>{if(ev.target.id==='borrar'){$('notifs').querySelectorAll('.nt').forEach(n=>{n.style.transform='translateX(110%)';n.style.opacity=0});setTimeout(()=>{try{A.borrarTodas()}catch(_){}firmaN='';notifs()},260)}});
 function quitarNt(el,dir){el.style.transition='';el.style.transform=`translateX(${dir*120}%)`;el.style.opacity=0;setTimeout(()=>{try{A.borrarNotif(el.dataset.k)}catch(_){}el.style.maxHeight=el.offsetHeight+'px';requestAnimationFrame(()=>{el.style.maxHeight='0px';el.style.padding='0 12px';el.style.marginTop='-6px'});setTimeout(()=>{firmaN='';notifs()},280)},230)}
-/* batería y alarma */
-function estado(){try{const b=JSON.parse(A.bateria?A.bateria():'{}');const on=!!b.cargando;if(on!==$('pCarga').classList.contains('on'))ajustar();$('pCarga').classList.toggle('on',on);if(on){$('tCarga').textContent=(b.llena||b.nivel>=100?'Carga completa':'Cargando · '+b.nivel+'%');$('bNivel').setAttribute('width',Math.max(1,9.2*b.nivel/100).toFixed(1))}}catch(_){}
-  try{const t=A.alarma?A.alarma():0;const p=$('pAlarma');if(t>0&&t-Date.now()<24*3600e3){const d=new Date(t);$('tAlarma').textContent=d.toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',hour12:true});p.classList.add('on')}else p.classList.remove('on')}catch(_){}}
 /* cámara y linterna */
 $('cam').onclick=()=>{try{A.camara()}catch(_){}};
 if(!(A.hayLinterna&&A.hayLinterna()))$('lint').style.visibility='hidden';
 $('lint').onclick=()=>{try{$('lint').classList.toggle('on',A.linterna())}catch(_){}};
 /* atenuar tras unos segundos sin tocar, como la pantalla de bloqueo normal */
 let quieto=0;const despertar=()=>{quieto=0;if(document.body.classList.contains('tenue')){document.body.classList.remove('tenue');try{A.brillo(false)}catch(_){}}};
-setInterval(()=>{quieto++;if(quieto===12&&!document.body.classList.contains('tenue')){document.body.classList.add('tenue');try{A.brillo(true)}catch(_){}}},1000);
+setInterval(()=>{quieto++;if(quieto===8&&!document.body.classList.contains('tenue')){document.body.classList.add('tenue');try{A.brillo(true)}catch(_){}}
+  if(quieto===15){try{A.dormir()}catch(_){}}},1000);
 /* que todo entre en la pantalla: la escena se achica lo justo */
 let ajT;function ajustar(){clearTimeout(ajT);ajT=setTimeout(()=>{const raiz=document.documentElement,abajo=$('abajo');let w=Math.min(innerWidth*.82,innerHeight*.36);
   raiz.style.setProperty('--carta',w+'px');
@@ -137,12 +134,14 @@ $('abrir').onclick=()=>A.desbloquear(true);
 /* gestos: arriba desbloquea, notificación a un lado se borra, toque abre */
 const todo=$('todo');let g0=null;
 const volver=()=>{todo.style.transition='';todo.style.transform='';todo.style.opacity=1};window.bloq.volver=volver;
-addEventListener('pointerdown',e=>{despertar();if(e.target.closest('#ctrl button,#abrir,.esq,#borrar'))return;g0={x:e.clientX,y:e.clientY,nt:e.target.closest('.nt'),modo:null,dx:0,dy:0};todo.style.transition='none'},true);
+addEventListener('pointerdown',e=>{despertar();if(e.target.closest('#ctrl button,#abrir,.esq,#borrar'))return;const enCarta=!!e.target.closest('#card');g0={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,nt:e.target.closest('.nt'),gira:enCarta&&scene&&scene.arrastrar&&!est.anuncio,modo:null,dx:0,dy:0};todo.style.transition='none'},true);
 addEventListener('pointermove',e=>{if(!g0)return;g0.dx=e.clientX-g0.x;g0.dy=e.clientY-g0.y;
-  if(!g0.modo&&Math.hypot(g0.dx,g0.dy)>10)g0.modo=(g0.nt&&Math.abs(g0.dx)>Math.abs(g0.dy))?'h':'v';
+  if(!g0.modo&&Math.hypot(g0.dx,g0.dy)>10)g0.modo=(Math.abs(g0.dx)>Math.abs(g0.dy))?(g0.nt?'h':g0.gira?'g':'v'):'v';
+  if(g0.modo==='g'){const w=cv.getBoundingClientRect().width||300;scene.arrastrar((e.clientX-g0.lx)/w,0);g0.lx=e.clientX;g0.ly=e.clientY;return}
   if(g0.modo==='h'){g0.nt.style.transition='none';g0.nt.style.transform=`translateX(${g0.dx}px)`;g0.nt.style.opacity=1-Math.min(.8,Math.abs(g0.dx)/260)}
   else if(g0.modo==='v'){const dy=Math.min(0,g0.dy);todo.style.transform=`translateY(${dy}px)`;todo.style.opacity=1+dy/500}});
 const fin=e=>{if(!g0)return;const g=g0;g0=null;todo.style.transition='';
+  if(g.modo==='g'){try{scene.soltar&&scene.soltar()}catch(_){}volver();return}
   if(g.modo==='h'){if(Math.abs(g.dx)>90)quitarNt(g.nt,Math.sign(g.dx));else{g.nt.style.transition='';g.nt.style.transform='';g.nt.style.opacity=1}return}
   if(g.modo==='v'){if(g.dy<-110&&e.type==='pointerup'){todo.style.transform='translateY(-40%)';todo.style.opacity=.2;setTimeout(()=>A.desbloquear(false),180)}else volver();return}
   volver();if(e.type!=='pointerup')return;
@@ -152,7 +151,7 @@ addEventListener('pointerup',fin);addEventListener('pointercancel',fin);
 /* arranque */
 size();let id0='';try{id0=A.escenaActual()}catch(_){}usar(id0);
 try{pintar(JSON.parse(A.estado()))}catch(_){}
-reloj();notifs();estado();ajustar();setInterval(reloj,1000);setInterval(notifs,3000);setInterval(estado,5000);setInterval(()=>{try{pintar(JSON.parse(A.estado()))}catch(_){}},2000);
+reloj();notifs();ajustar();setInterval(reloj,1000);setInterval(notifs,3000);setInterval(()=>{try{pintar(JSON.parse(A.estado()))}catch(_){}},2000);
 addEventListener('resize',ajustar);
 function frame(now){if(scene&&W){try{scene.draw(ctx,W,H,now/1000-st)}catch(e){}}
   if(est.hay&&est.dur>0){const p=est.pos+(est.sonando?performance.now()-recibido:0);$('prog').style.width=Math.min(100,p/est.dur*100)+'%'}
