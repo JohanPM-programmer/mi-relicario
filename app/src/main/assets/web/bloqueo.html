@@ -8,7 +8,7 @@
 @font-face{font-family:'Dancing Script';font-weight:600;font-display:swap;src:url(fuentes/dancing-script-latin-600-normal.woff2) format('woff2')}
 :root{--bg:#2a1530;--ac:#e07aa8;--top:34px;--bot:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#140a18;font-family:Nunito,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#140a18;font-family:Nunito,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #fondo{position:fixed;inset:0;background:#1e1024;background:radial-gradient(90% 55% at 50% 46%,color-mix(in srgb,var(--ac) 55%,#2a0f33),transparent 75%),linear-gradient(180deg,color-mix(in srgb,var(--ac) 22%,#1a0a22),color-mix(in srgb,var(--ac) 30%,#12061a) 55%,#08030c);transition:background 1.2s}
 #todo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 10px) 22px calc(var(--bot) + 14px);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #hora{flex:none;font-weight:800;font-size:min(68px,9vh);line-height:1;letter-spacing:-1px;text-shadow:0 4px 24px #0006}
@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a18;font-family:Nu
     <button id="sig" aria-label="Siguiente"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
   </div>
   <div id="abajo">
-    <div id="desliza"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l8-7 8 7"/></svg>Desliza hacia arriba para cerrar</div>
+    <div id="desliza"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l8-7 8 7"/></svg>Desliza hacia arriba para desbloquear</div>
     <button id="abrir">Desbloquear y abrir Mi Relicario</button>
   </div>
 </div>
@@ -88,13 +88,15 @@ function pintar(e){est=e||{hay:false};recibido=performance.now();
   revisarEscena()}
 window.bloq={actualizar:e=>pintar(e)};
 $('pp').onclick=()=>A.playPausa();$('sig').onclick=()=>A.siguiente();$('ant').onclick=()=>A.anterior();
-$('abrir').onclick=()=>A.desbloquear();
+$('abrir').onclick=()=>A.desbloquear(true);
 /* deslizar hacia arriba para cerrar */
 const todo=$('todo');let y0=null,dy=0;
 addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;todo.style.transition='none'});
 addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.min(0,e.clientY-y0);todo.style.transform=`translateY(${dy}px)`;todo.style.opacity=1+dy/500});
+const volver=()=>{todo.style.transition='';todo.style.transform='';todo.style.opacity=1};window.bloq.volver=volver;
+addEventListener('pointercancel',()=>{if(y0!=null){y0=null;volver()}});
 addEventListener('pointerup',e=>{if(y0==null)return;todo.style.transition='';const lejos=dy<-110;y0=null;
-  if(lejos){todo.style.transform='translateY(-100%)';todo.style.opacity=0;setTimeout(()=>A.cerrar(),300)}
+  if(lejos){todo.style.transform='translateY(-40%)';todo.style.opacity=.2;setTimeout(()=>A.desbloquear(false),180)}
   else{todo.style.transform='';todo.style.opacity=1;if(Math.abs(dy)<6){const r=cv.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom&&scene&&scene.tap&&!est.anuncio)scene.tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}}});
 /* arranque */
 size();let id0='';try{id0=A.escenaActual()}catch(_){}usar(id0);

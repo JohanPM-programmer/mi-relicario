@@ -37,7 +37,12 @@ class MusicaListener : NotificationListenerService() {
     private var burbuja: Burbuja? = null
     private var escuchando = false
     private val pantalla = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_SCREEN_ON) Bloqueo.alEncender(this@MusicaListener) }
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.action) {
+                Intent.ACTION_SCREEN_OFF -> Bloqueo.alApagar(this@MusicaListener)
+                Intent.ACTION_SCREEN_ON -> Bloqueo.alEncender(this@MusicaListener)
+            }
+        }
     }
 
     override fun onListenerConnected() {
@@ -46,7 +51,7 @@ class MusicaListener : NotificationListenerService() {
         Reproductor.iniciar(this)
         burbuja = (burbuja ?: Burbuja(this)).also { it.iniciar() }
         if (!escuchando) {
-            ContextCompat.registerReceiver(this, pantalla, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(this, pantalla, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF) }, ContextCompat.RECEIVER_NOT_EXPORTED)
             escuchando = true
         }
     }

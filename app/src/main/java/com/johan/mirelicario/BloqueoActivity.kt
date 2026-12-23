@@ -29,6 +29,19 @@ import androidx.webkit.WebViewAssetLoader
 object Bloqueo {
     fun activo(ctx: Context) = Reproductor.prefs(ctx).getBoolean("modoBloqueo", true)
 
+    /** Al apagar la pantalla con música sonando, la pantalla del relicario se prepara de una vez,
+     *  así al volver a encender ya está lista (sin ver primero la pantalla de bloqueo normal). */
+    fun alApagar(ctx: Context) {
+        if (!activo(ctx) || BloqueoActivity.abierta) return
+        val c = Musica.ctrl() ?: return
+        if (c.playbackState?.state != PlaybackState.STATE_PLAYING || c.metadata == null) return
+        if (!Settings.canDrawOverlays(ctx)) return
+        try {
+            ctx.startActivity(Intent(ctx, BloqueoActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        } catch (_: Exception) {}
+    }
+
     fun alEncender(ctx: Context) {
         if (!activo(ctx) || BloqueoActivity.abierta) return
         val km = ctx.getSystemService(KeyguardManager::class.java) ?: return
@@ -79,6 +92,10 @@ class BloqueoActivity : ComponentActivity() {
             }
         }
         setContentView(web)
+        WindowCompat.getInsetsController(window, web).apply {
+            hide(WindowInsetsCompat.Type.navigationBars())
+            systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
         ViewCompat.setOnApplyWindowInsetsListener(web) { _, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val d = resources.displayMetrics.density
@@ -88,6 +105,20 @@ class BloqueoActivity : ComponentActivity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/bloqueo.html")
         ContextCompat.registerReceiver(this, desbloqueo, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED)
         Musica.oyentes.add(oyente)
+    }
+
+    /** Si la pantalla se enciende y el celular no está bloqueado (por ejemplo, se volvió a encender
+     *  antes de que se bloquee), no hace falta mostrar el relicario. */
+    private fun revisar() {
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        val km = getSystemService(KeyguardManager::class.java)
+        if (pm != null && pm.isInteractive && km != null && !km.isKeyguardLocked) finish()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.postDelayed({ if (!isFinishing) revisar() }, 350)
+        WindowCompat.getInsetsController(window, web).hide(WindowInsetsCompat.Type.navigationBars())
     }
 
     override fun onDestroy() {
@@ -116,17 +147,19 @@ class BloqueoActivity : ComponentActivity() {
         @JavascriptInterface fun notifs(): String = MusicaListener.resumen()
         @JavascriptInterface fun margenes(): String = "${arriba.toInt()},${abajo.toInt()}"
         @JavascriptInterface fun cerrar() = runOnUiThread { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out) }
-        @JavascriptInterface fun desbloquear() = runOnUiThread {
+        @JavascriptInterface fun desbloquear(abrirApp: Boolean) = runOnUiThread {
             val km = getSystemService(KeyguardManager::class.java)
-            val abrirApp = {
-                startActivity(Intent(this@BloqueoActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val listo = {
+                if (abrirApp) startActivity(Intent(this@BloqueoActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 finish()
             }
             if (km != null && km.isKeyguardLocked) {
                 km.requestDismissKeyguard(this@BloqueoActivity, object : KeyguardManager.KeyguardDismissCallback() {
-                    override fun onDismissSucceeded() { abrirApp() }
+                    override fun onDismissSucceeded() { listo() }
+                    override fun onDismissCancelled() { web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
+                    override fun onDismissError() { web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
                 })
-            } else abrirApp()
+            } else listo()
         }
     }
 }
