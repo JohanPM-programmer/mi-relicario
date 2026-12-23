@@ -141,7 +141,8 @@ object Reproductor {
             ultimaClave = clave
         }
         val ps = c.playbackState
-        val sonando = ps?.state == PlaybackState.STATE_PLAYING
+        val est = Musica.calcular()
+        val sonando = est?.sonando ?: (ps?.state == PlaybackState.STATE_PLAYING)
         val d = dias()
         val juntos = if (d == 1L) "1 día juntos" else "$d días juntos"
         val arte = if (anuncio) kitty(ctx) else (portada ?: kitty(ctx))
@@ -161,8 +162,7 @@ object Reproductor {
         if (!anuncio) mias = mias or (deSpotify and (PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO))
         s.setPlaybackState(PlaybackState.Builder()
             .setActions(mias)
-            .setState(ps?.state ?: PlaybackState.STATE_PAUSED, ps?.position ?: 0L, ps?.playbackSpeed ?: 1f,
-                ps?.lastPositionUpdateTime?.takeIf { it > 0 } ?: SystemClock.elapsedRealtime())
+            .setState(if (sonando) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, est?.pos ?: (ps?.position ?: 0L), 1f, SystemClock.elapsedRealtime())
             .build())
         s.isActive = true
 

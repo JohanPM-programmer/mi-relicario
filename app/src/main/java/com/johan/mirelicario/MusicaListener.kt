@@ -52,10 +52,18 @@ class MusicaListener : NotificationListenerService() {
         fun borrarTodas() { try { inst?.cancelAllNotifications() } catch (_: Exception) {} }
 
         /** Abre una notificación (después de desbloquear). */
-        fun abrir(key: String): Boolean {
+        fun abrir(key: String, ctx: android.content.Context): Boolean {
             val l = inst ?: return false
             val sbn = try { l.activeNotifications?.firstOrNull { it.key == key } } catch (_: Exception) { null } ?: return false
-            return try { sbn.notification.contentIntent?.send(); true } catch (_: Exception) { false }
+            val pi = sbn.notification.contentIntent ?: return false
+            return try {
+                /* Android 14+: hay que permitir expresamente que la notificación abra su app */
+                val op = android.app.ActivityOptions.makeBasic()
+                if (android.os.Build.VERSION.SDK_INT >= 34) op.setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                pi.send(ctx, 0, null, null, null, null, op.toBundle())
+                if ((sbn.notification.flags and android.app.Notification.FLAG_AUTO_CANCEL) != 0) try { l.cancelNotification(key) } catch (_: Exception) {}
+                true
+            } catch (_: Exception) { false }
         }
     }
 

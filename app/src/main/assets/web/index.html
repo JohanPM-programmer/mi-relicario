@@ -337,6 +337,7 @@ if(NAT){
   window.relicario={
     actualizar(e){const s=SONGS[0];
       if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);$('playlist').classList.remove('oculto');return}
+      if(e.aviso&&e.aviso!==window.__aviso)toast('Spotify gratis: por ahora no se puede cambiar de canción');window.__aviso=e.aviso||'';
       const k=e.titulo+'|'+e.artista;
       s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
       if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){const pend=NAT&&Android.escenaPendiente?Android.escenaPendiente():'',pk=pend?SCENES.findIndex(sc=>sc.id===pend):-1;cv.classList.add('fade');setTimeout(()=>{if(pk>=0)show(pk);else setScene();cv.classList.remove('fade')},450)}primera=false}

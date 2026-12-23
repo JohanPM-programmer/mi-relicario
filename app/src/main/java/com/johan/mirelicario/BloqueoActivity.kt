@@ -121,7 +121,7 @@ class BloqueoActivity : ComponentActivity() {
     private fun revisar() {
         val pm = getSystemService(android.os.PowerManager::class.java)
         val km = getSystemService(KeyguardManager::class.java)
-        if (pm != null && pm.isInteractive && km != null && !km.isKeyguardLocked) finish()
+        if (pm != null && pm.isInteractive && km != null && !km.isKeyguardLocked) desbloqueado()
     }
 
     private val vigia = object : Runnable {
@@ -164,6 +164,14 @@ class BloqueoActivity : ComponentActivity() {
     }
 
     /* linterna */
+    /** Lo que hay que hacer apenas se desbloquee (abrir una notificación o la app). */
+    private var alDesbloquear: (() -> Unit)? = null
+    private fun desbloqueado() {
+        val a = alDesbloquear
+        alDesbloquear = null
+        if (a != null) a() else finish()
+    }
+
     private var luz = false
     private var camLuz: String? = null
     private val luzCb = object : android.hardware.camera2.CameraManager.TorchCallback() {
@@ -177,6 +185,17 @@ class BloqueoActivity : ComponentActivity() {
             cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
                 .also { camLuz = it; cm.registerTorchCallback(luzCb, null) }
         } catch (_: Exception) { null }
+    }
+
+    private fun pedirDesbloqueo(accion: () -> Unit) {
+        val km = getSystemService(KeyguardManager::class.java)
+        alDesbloquear = accion
+        if (km == null || !km.isKeyguardLocked) { desbloqueado(); return }
+        km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() { desbloqueado() }
+            override fun onDismissCancelled() { alDesbloquear = null; web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
+            override fun onDismissError() { alDesbloquear = null; web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
+        })
     }
 
     inner class Puente {
@@ -225,28 +244,12 @@ class BloqueoActivity : ComponentActivity() {
         @JavascriptInterface fun notifs(): String = MusicaListener.resumen()
         @JavascriptInterface fun margenes(): String = "${arriba.toInt()},${abajo.toInt()}"
         @JavascriptInterface fun cerrar() = runOnUiThread { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out) }
-        @JavascriptInterface fun abrirNotif(key: String) = runOnUiThread {
-            val km = getSystemService(KeyguardManager::class.java)
-            val ir = { MusicaListener.abrir(key); finish() }
-            if (km != null && km.isKeyguardLocked) {
-                km.requestDismissKeyguard(this@BloqueoActivity, object : KeyguardManager.KeyguardDismissCallback() {
-                    override fun onDismissSucceeded() { ir() }
-                })
-            } else ir()
-        }
+        @JavascriptInterface fun abrirNotif(key: String) = runOnUiThread { pedirDesbloqueo { MusicaListener.abrir(key, this@BloqueoActivity); finish() } }
         @JavascriptInterface fun desbloquear(abrirApp: Boolean) = runOnUiThread {
-            val km = getSystemService(KeyguardManager::class.java)
-            val listo = {
+            pedirDesbloqueo {
                 if (abrirApp) startActivity(Intent(this@BloqueoActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 finish()
             }
-            if (km != null && km.isKeyguardLocked) {
-                km.requestDismissKeyguard(this@BloqueoActivity, object : KeyguardManager.KeyguardDismissCallback() {
-                    override fun onDismissSucceeded() { listo() }
-                    override fun onDismissCancelled() { web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
-                    override fun onDismissError() { web.evaluateJavascript("window.bloq&&bloq.volver&&bloq.volver()", null) }
-                })
-            } else listo()
         }
     }
 }

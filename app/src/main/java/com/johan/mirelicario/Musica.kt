@@ -73,36 +73,62 @@ object Musica {
 
     private fun avisar() { alCambiar?.invoke(); oyentes.toList().forEach { it() } }
 
-    fun estado(): String {
-        val c = control
-        val o = JSONObject()
-        val md = c?.metadata
-        if (c == null || md == null) {
-            o.put("hay", false)
-            return o.toString()
-        }
+    /** Lo que suena, corregido: si Spotify se queda "cambiando de canción" o en error
+     *  (por ejemplo, Spotify gratis sin saltos) con la misma canción, se sigue contando desde donde iba. */
+    data class Est(val titulo: String, val crudo: String, val dur: Long, val sonando: Boolean, val pos: Long, val aviso: String, val acciones: Long)
+    private var okSonando = false
+    private var okPos = 0L
+    private var okT = 0L
+    private var okTitulo = ""
+    private var recuperando = false
+
+    @Synchronized fun calcular(): Est? {
+        val c = control ?: return null
+        val md = c.metadata ?: return null
         val titulo = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
-        val artistaCrudo = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
-        val artista = limpiar(artistaCrudo)
+        val crudo = md.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
         val dur = md.getLong(MediaMetadata.METADATA_KEY_DURATION)
         val ps = c.playbackState
-        val sonando = ps?.state == PlaybackState.STATE_PLAYING
-        var pos = ps?.position ?: 0L
-        if (sonando && ps != null && ps.lastPositionUpdateTime > 0) {
-            pos += ((SystemClock.elapsedRealtime() - ps.lastPositionUpdateTime) * ps.playbackSpeed).toLong()
+        val ahora = SystemClock.elapsedRealtime()
+        val st = ps?.state ?: PlaybackState.STATE_NONE
+        val transitorio = st == PlaybackState.STATE_ERROR || st == PlaybackState.STATE_SKIPPING_TO_NEXT ||
+            st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS || st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING
+        val aviso = if (st == PlaybackState.STATE_ERROR || ps?.errorMessage != null) "sinSaltos" else ""
+        var sonando: Boolean
+        var pos: Long
+        if (transitorio && titulo == okTitulo && okT > 0) {
+            sonando = okSonando
+            pos = okPos + if (okSonando) ahora - okT else 0
+            recuperando = true
+        } else {
+            sonando = st == PlaybackState.STATE_PLAYING
+            pos = ps?.position ?: 0L
+            if (sonando && ps != null && ps.lastPositionUpdateTime > 0) pos += ((ahora - ps.lastPositionUpdateTime) * ps.playbackSpeed).toLong()
+            if (titulo != okTitulo) recuperando = false
+            else if (recuperando && okT > 0) {
+                val estimado = okPos + if (okSonando) ahora - okT else 0
+                if (sonando && kotlin.math.abs(pos - estimado) > 3000) pos = estimado else recuperando = false
+            }
         }
         if (dur > 0) pos = pos.coerceIn(0, dur)
-        o.put("hay", titulo.isNotBlank())
-        o.put("titulo", titulo)
-        o.put("artista", artista)
-        o.put("dur", dur)
-        o.put("pos", pos)
-        o.put("sonando", sonando)
-        o.put("anuncio", esAnuncio(titulo, artistaCrudo, dur))
-        val acc = ps?.actions ?: 0L
-        o.put("puedeSaltar", (acc and PlaybackState.ACTION_SKIP_TO_NEXT) != 0L)
-        o.put("puedeAdelantar", (acc and PlaybackState.ACTION_SEEK_TO) != 0L)
+        okSonando = sonando; okPos = pos; okT = ahora; okTitulo = titulo
+        return Est(titulo, crudo, dur, sonando, pos, aviso, ps?.actions ?: 0L)
+    }
+
+    fun estado(): String {
+        val o = JSONObject()
+        val e = calcular()
+        if (e == null) { o.put("hay", false); return o.toString() }
+        o.put("hay", e.titulo.isNotBlank())
+        o.put("titulo", e.titulo)
+        o.put("artista", limpiar(e.crudo))
+        o.put("dur", e.dur)
+        o.put("pos", e.pos)
+        o.put("sonando", e.sonando)
+        o.put("anuncio", esAnuncio(e.titulo, e.crudo, e.dur))
+        o.put("aviso", e.aviso)
+        o.put("puedeSaltar", (e.acciones and PlaybackState.ACTION_SKIP_TO_NEXT) != 0L)
+        o.put("puedeAdelantar", (e.acciones and PlaybackState.ACTION_SEEK_TO) != 0L)
         return o.toString()
     }
 
@@ -123,8 +149,7 @@ object Musica {
 
     fun playPausa() {
         val c = control ?: return
-        if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
-        else c.transportControls.play()
+        if (calcular()?.sonando == true) c.transportControls.pause() else c.transportControls.play()
     }
 
     fun play() { control?.transportControls?.play() }
