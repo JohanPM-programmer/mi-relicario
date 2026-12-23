@@ -29,10 +29,17 @@ import androidx.webkit.WebViewAssetLoader
 object Bloqueo {
     fun activo(ctx: Context) = Reproductor.prefs(ctx).getBoolean("modoBloqueo", true)
 
+    /** Durante una llamada (o mientras suena) no se muestra, para no tapar la pantalla de llamada. */
+    fun enLlamada(ctx: Context): Boolean {
+        val am = ctx.getSystemService(android.media.AudioManager::class.java) ?: return false
+        return am.mode == android.media.AudioManager.MODE_IN_CALL || am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION ||
+            am.mode == android.media.AudioManager.MODE_RINGTONE
+    }
+
     /** Al apagar la pantalla con música sonando, la pantalla del relicario se prepara de una vez,
      *  así al volver a encender ya está lista (sin ver primero la pantalla de bloqueo normal). */
     fun alApagar(ctx: Context) {
-        if (!activo(ctx) || BloqueoActivity.abierta) return
+        if (!activo(ctx) || BloqueoActivity.abierta || enLlamada(ctx)) return
         val c = Musica.ctrl() ?: return
         if (c.playbackState?.state != PlaybackState.STATE_PLAYING || c.metadata == null) return
         if (!Settings.canDrawOverlays(ctx)) return
@@ -43,7 +50,7 @@ object Bloqueo {
     }
 
     fun alEncender(ctx: Context) {
-        if (!activo(ctx) || BloqueoActivity.abierta) return
+        if (!activo(ctx) || BloqueoActivity.abierta || enLlamada(ctx)) return
         val km = ctx.getSystemService(KeyguardManager::class.java) ?: return
         if (!km.isKeyguardLocked) return
         val c = Musica.ctrl() ?: return
@@ -115,9 +122,24 @@ class BloqueoActivity : ComponentActivity() {
         if (pm != null && pm.isInteractive && km != null && !km.isKeyguardLocked) finish()
     }
 
+    private val vigia = object : Runnable {
+        override fun run() {
+            if (isFinishing) return
+            revisar()
+            if (Bloqueo.enLlamada(this@BloqueoActivity)) { finish(); return }
+            web.postDelayed(this, 300)
+        }
+    }
+
+    override fun onPause() {
+        web.removeCallbacks(vigia)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
-        web.postDelayed({ if (!isFinishing) revisar() }, 350)
+        web.removeCallbacks(vigia)
+        web.postDelayed(vigia, 350)
         WindowCompat.getInsetsController(window, web).hide(WindowInsetsCompat.Type.navigationBars())
     }
 
@@ -147,6 +169,15 @@ class BloqueoActivity : ComponentActivity() {
         @JavascriptInterface fun notifs(): String = MusicaListener.resumen()
         @JavascriptInterface fun margenes(): String = "${arriba.toInt()},${abajo.toInt()}"
         @JavascriptInterface fun cerrar() = runOnUiThread { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out) }
+        @JavascriptInterface fun abrirNotif(key: String) = runOnUiThread {
+            val km = getSystemService(KeyguardManager::class.java)
+            val ir = { MusicaListener.abrir(key); finish() }
+            if (km != null && km.isKeyguardLocked) {
+                km.requestDismissKeyguard(this@BloqueoActivity, object : KeyguardManager.KeyguardDismissCallback() {
+                    override fun onDismissSucceeded() { ir() }
+                })
+            } else ir()
+        }
         @JavascriptInterface fun desbloquear(abrirApp: Boolean) = runOnUiThread {
             val km = getSystemService(KeyguardManager::class.java)
             val listo = {

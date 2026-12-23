@@ -18,19 +18,40 @@ class MusicaListener : NotificationListenerService() {
     companion object {
         @Volatile private var inst: MusicaListener? = null
 
-        /** Cuántas notificaciones hay y de qué apps (sin leer su contenido). */
+        /** Últimas notificaciones para la pantalla del relicario, respetando la privacidad
+         *  que el celular tenga configurada para la pantalla de bloqueo. */
         fun resumen(): String {
             val o = JSONObject().put("n", 0)
             val l = inst ?: return o.toString()
             val lista = try { l.activeNotifications } catch (_: Exception) { null } ?: return o.toString()
             val utiles = lista.filter {
-                it.packageName != l.packageName && it.isClearable && !it.isOngoing &&
+                it.packageName != l.packageName && it.packageName != "com.spotify.music" && it.isClearable && !it.isOngoing &&
                     (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
+            }.sortedByDescending { it.postTime }
+            o.put("n", utiles.size)
+            val cr = l.contentResolver
+            val mostrar = try { android.provider.Settings.Secure.getInt(cr, "lock_screen_show_notifications", 1) == 1 } catch (_: Exception) { true }
+            val privadas = try { android.provider.Settings.Secure.getInt(cr, "lock_screen_allow_private_notifications", 1) == 1 } catch (_: Exception) { true }
+            val items = JSONArray()
+            if (mostrar) for (sbn in utiles.take(3)) {
+                val n = sbn.notification
+                if (n.visibility == Notification.VISIBILITY_SECRET) continue
+                val app = try { l.packageManager.getApplicationLabel(l.packageManager.getApplicationInfo(sbn.packageName, 0)).toString() } catch (_: Exception) { sbn.packageName }
+                val ver = if (privadas || n.visibility == Notification.VISIBILITY_PUBLIC) n else n.publicVersion
+                val ex = ver?.extras
+                val titulo = (ex?.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: ex?.getCharSequence(Notification.EXTRA_TITLE))?.toString() ?: ""
+                val texto = (ex?.getCharSequence(Notification.EXTRA_TEXT) ?: ex?.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString() ?: ""
+                items.put(JSONObject().put("k", sbn.key).put("app", app).put("t", if (ver == null) "" else titulo)
+                    .put("x", if (ver == null) "" else texto.take(90)).put("h", sbn.postTime))
             }
-            val apps = utiles.map { it.packageName }.distinct().take(3).map {
-                try { l.packageManager.getApplicationLabel(l.packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { it }
-            }
-            return o.put("n", utiles.size).put("apps", JSONArray(apps)).toString()
+            return o.put("items", items).toString()
+        }
+
+        /** Abre una notificación (después de desbloquear). */
+        fun abrir(key: String): Boolean {
+            val l = inst ?: return false
+            val sbn = try { l.activeNotifications?.firstOrNull { it.key == key } } catch (_: Exception) { null } ?: return false
+            return try { sbn.notification.contentIntent?.send(); true } catch (_: Exception) { false }
         }
     }
 
