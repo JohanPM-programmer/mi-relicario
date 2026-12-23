@@ -93,6 +93,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         visible = true
         Musica.conectar(this)
+        Reproductor.iniciar(this)
+        pedirNotificaciones()
         if (listo) js("window.relicario&&relicario.alVolver()")
     }
 
@@ -104,6 +106,22 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Musica.alCambiar = null
         super.onDestroy()
+    }
+
+    /** Android 13+: pedir una sola vez permiso para mostrar el reproductor en la pantalla de bloqueo. */
+    private fun pedirNotificaciones() {
+        if (Build.VERSION.SDK_INT < 33 || !Reproductor.activo(this)) return
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val p = getSharedPreferences("app", MODE_PRIVATE)
+        if (p.getBoolean("pidioNotif", false)) return
+        p.edit().putBoolean("pidioNotif", true).apply()
+        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Reproductor.programar()
+        if (listo) js("window.relicario&&relicario.alVolver&&relicario.alVolver()")
     }
 
     private fun enviarEstado() {
@@ -165,6 +183,27 @@ class MainActivity : ComponentActivity() {
             actualizador.pruebas = !actualizador.pruebas
             actualizador.revisar()
             return actualizador.pruebas
+        }
+
+        @JavascriptInterface fun portada(b64: String) = Reproductor.ponerPortada(b64)
+        @JavascriptInterface fun bloqueoActivo(): Boolean = Reproductor.activo(this@MainActivity)
+        @JavascriptInterface fun notifPermitida(): Boolean = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        @JavascriptInterface fun cambiarBloqueo(on: Boolean) = runOnUiThread {
+            Reproductor.prefs(this@MainActivity).edit().putBoolean("bloqueo", on).apply()
+            if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                if (shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS) || !getSharedPreferences("app", MODE_PRIVATE).getBoolean("pidioNotif", false))
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
+                else abrir(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            Reproductor.iniciar(this@MainActivity)
+            Reproductor.programar()
+        }
+        /** Abre los ajustes de notificaciones de Spotify para que Ale apague su reproductor. */
+        @JavascriptInterface fun ajustesSpotify() {
+            val sp = "com.spotify.music"
+            if (!abrir(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, sp)))
+                abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$sp")))
         }
 
         @JavascriptInterface fun abrirSpotify() {

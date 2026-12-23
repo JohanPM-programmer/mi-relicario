@@ -10,11 +10,13 @@ class MusicaListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         Musica.conectar(this)
+        Reproductor.iniciar(this)
         burbuja = (burbuja ?: Burbuja(this)).also { it.iniciar() }
     }
 
     override fun onListenerDisconnected() {
         burbuja?.detener()
+        Reproductor.detener()
         Musica.desconectar()
     }
 

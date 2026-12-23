@@ -104,7 +104,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 #bienv .lnk{color:#9a6a8a;font-weight:700;font-size:14px;min-height:44px}
 #bienv .puntos{position:absolute;bottom:26px;display:flex;gap:8px}
 #bienv .puntos i{width:8px;height:8px;border-radius:50%;background:#e8c6d8}#bienv .puntos i.on{background:#e86a9e;width:22px;border-radius:6px}
-#verBienv{display:block;margin:6px auto 0;min-height:44px;color:var(--soft);font-weight:800;font-size:14px}
+#bloq{display:none;margin:14px 0 4px;padding:14px;border-radius:18px;background:#fff6fa;box-shadow:inset 0 0 0 1.5px #f3cfe0}.nat #bloq{display:block}#bloq h3{margin:0 0 8px;font-size:16px;font-weight:800;color:var(--ink)}#bloq .fila{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:14px;color:var(--ink)}#bloq input{width:46px;height:26px;appearance:none;-webkit-appearance:none;border-radius:13px;background:#e9d6e2;position:relative;flex:none;transition:background .2s}#bloq input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}#bloq input:checked{background:#e07aa8}#bloq input:checked::after{left:23px}#soloNuestro{display:block;width:100%;margin:10px 0 2px;min-height:44px;border-radius:14px;background:#e07aa8;color:#fff;font-weight:800;font-size:14px}#verBienv{display:block;margin:6px auto 0;min-height:44px;color:var(--soft);font-weight:800;font-size:14px}
 
 #fondos{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;background:#0006;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;opacity:.75;transition:opacity .2s}
 #fondos:hover,#fondos:focus-visible{opacity:1}
@@ -118,7 +118,7 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 .seg button{min-height:40px;border-radius:10px;font-weight:800;color:var(--soft)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px #3d234018}
 .nota{margin:0;font-size:13px;color:var(--soft);font-weight:700}
-#lista{list-style:none;margin:0;padding:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hoja{overflow-y:auto;overscroll-behavior:contain}#hoja>*{flex-shrink:0}#lista{list-style:none;margin:0;padding:0;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #lista button{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1.5px solid #f0dfe8;text-align:left;font-weight:700;font-size:14px;color:var(--ink)}
 #lista button.cur{border-color:var(--ac);background:#fff2f8}
 #lista i{flex:none;width:22px;height:22px;border-radius:7px;border:3px solid}
@@ -186,7 +186,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div id="upd"><img src="img/kitty-icono.png" alt=""><div>Hay una versión nueva<small id="updTxt">con cositas nuevas para ti</small></div><button id="updBtn">Actualizar</button><div class="barra"><i id="updBar"></i></div></div><div id="toast" role="status"></div>
 <div id="panel" aria-hidden="true"><div id="hoja" role="dialog" aria-label="Fondos"><h2>Fondos<button id="cerrar" aria-label="Cerrar">×</button></h2>
 <div class="seg"><button id="mAle" aria-pressed="true">Aleatorio</button><button id="mFijo" aria-pressed="false">Elegir uno</button></div>
-<p class="nota" id="nota">En aleatorio salen todos una vez antes de repetirse.</p><ul id="lista"></ul><button id="verBienv">Ver la bienvenida otra vez</button></div></div>
+<p class="nota" id="nota">En aleatorio salen todos una vez antes de repetirse.</p><ul id="lista"></ul><div id="bloq"><h3>Pantalla de bloqueo</h3><label class="fila"><span>Mostrar Mi Relicario en la pantalla de bloqueo</span><input type="checkbox" id="chkBloq"></label><p class="nota" id="bloqNota">Sale con la escena de cada canción y sus botones controlan Spotify.</p><button id="soloNuestro">Mostrar solo el de Mi Relicario</button><p class="nota">Te llevo a los ajustes de Spotify: apaga sus notificaciones y vuelve. Si algún día quieres ver el de Spotify otra vez, solo enciéndelas.</p></div><button id="verBienv">Ver la bienvenida otra vez</button></div></div>
 
 
 <script src="hd.js"></script>
@@ -233,7 +233,7 @@ const okScene=sc=>!sc.fecha||(Array.isArray(sc.fecha)?sc.fecha.some(okFecha):okF
 const NOMBRES={rosa:'Rosa de "te amo"',ascii:'Ramo de lirios',tejados:'Tejados de noche','prado-img':'Prado al atardecer',lago:'Lago y muelle',cuarto:'Cuarto con lluvia',cerezo:'Túnel de cerezos',geminis:'Géminis',hongos:'Bosque de hongos',playa:'Playa de noche',linternas:'Linternas flotantes',cumple:'Cumpleaños',aurora:'Aurora boreal',nieve:'Muñecos de nieve',mar:'Fondo del mar',fuegos:'Fuegos artificiales',mes:'Días juntos',neon:'Ciudad neón'};
 const store={get(k,d){try{const v=localStorage.getItem('ale_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ale_'+k,JSON.stringify(v))}catch(e){}}};
 let modo=store.get('modo','aleatorio'),fijo=store.get('fijo',null),bolsa=store.get('bolsa',[]);
-function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;
+function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;mandarPortada();
   document.documentElement.style.setProperty('--bg',scene.pal.bg);document.documentElement.style.setProperty('--ac',scene.pal.ac);if(window.Android&&Android.colorFondo)Android.colorFondo(scene.pal.bg);pintarLista()}
 function siguienteAleatoria(){const ok=SCENES.map((sc,i)=>i).filter(i=>okScene(SCENES[i]));bolsa=bolsa.filter(id=>ok.some(i=>SCENES[i].id===id));
   if(!bolsa.length){bolsa=ok.map(i=>SCENES[i].id);for(let i=bolsa.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bolsa[i],bolsa[j]]=[bolsa[j],bolsa[i]]}if(lastScene>=0&&bolsa[0]===SCENES[lastScene].id&&bolsa.length>1)bolsa.push(bolsa.shift())}
@@ -264,6 +264,7 @@ function fraseJuntos(d){const h='\u00a0♥',n=new Date(),m=(n.getFullYear()-2026
   if(esp[d])return esp[d]+h;
   let k;do{k=Math.random()*FRASES.length|0}while(k===ultFrase&&FRASES.length>1);ultFrase=k;
   return FRASES[k].replace('{n}',d)+h}
+let portT;function mandarPortada(){if(!NAT||!Android.portada)return;clearTimeout(portT);const sc=scene;portT=setTimeout(()=>{if(scene!==sc)return;try{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(cv,0,0,512,512);Android.portada(c.toDataURL('image/jpeg',.86).split(',')[1])}catch(_){}} ,2200)}
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 
 $('play').addEventListener('click',()=>{if(NAT)Android.playPausa();setPlay(!playing)});
@@ -304,6 +305,9 @@ function verPaso(i){paso=Math.max(0,Math.min(pasos.length-1,i));pasos.forEach((p
 function mostrarBienv(){bienv.classList.add('on');verPaso(0)}
 bienv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-sig'))verPaso(paso+1);if(b.hasAttribute('data-app')&&NAT)Android.permiso('app');if(b.hasAttribute('data-perm')){const tp=b.dataset.tipo;const chk={musica:'tieneMusica',burbuja:'tieneBurbuja',uso:'tieneUso'}[tp];if(NAT&&chk&&!Android[chk]()){Android.permiso(tp);return}if(NAT&&tp==='bateria'&&!b.classList.contains('ok')){Android.permiso('bateria')}b.textContent='¡Listo! ✓';b.classList.add('ok');setTimeout(()=>verPaso(paso+1),700)}if(b.hasAttribute('data-fin')){bienv.classList.remove('on');store.set('bienvenida',true)}});
 bienv.querySelectorAll('[data-perm]').forEach(b=>b.dataset.t=b.textContent);
+function pintarBloq(){if(!NAT||!Android.bloqueoActivo)return;const on=Android.bloqueoActivo(),ok=Android.notifPermitida();$('chkBloq').checked=on&&ok;$('bloqNota').textContent=on&&!ok?'Falta darle permiso de notificaciones a Mi Relicario: activa el interruptor y acepta.':'Sale con la escena de cada canción y sus botones controlan Spotify.'}
+if(NAT&&window.Android&&Android.bloqueoActivo){pintarBloq();$('chkBloq').addEventListener('change',e=>{Android.cambiarBloqueo(e.target.checked);setTimeout(pintarBloq,400);toast(e.target.checked?'Listo, Mi Relicario saldrá en la pantalla de bloqueo':'Ya no saldrá en la pantalla de bloqueo')});
+  $('soloNuestro').addEventListener('click',()=>{toast('Apaga las notificaciones de Spotify y vuelve aquí 💗');setTimeout(()=>Android.ajustesSpotify(),900)})}
 $('verBienv').addEventListener('click',()=>{abrir(false);bienv.querySelectorAll('[data-perm]').forEach(b=>{b.classList.remove('ok');b.textContent=b.dataset.t});mostrarBienv()});
 /* toques y arrastre: las escenas con arrastrar() se pueden girar con el dedo; el toque cuenta solo si casi no se movió */
 let arr=null;cv.style.touchAction='none';
@@ -333,7 +337,7 @@ if(NAT){
       s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
       if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){cv.classList.add('fade');setTimeout(()=>{setScene();cv.classList.remove('fade')},450)}primera=false}
       $('seek').disabled=s.ad||!e.puedeAdelantar;$('playlist').classList.toggle('oculto',!!e.sonando)},
-    alVolver(){[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
+    alVolver(){try{pintarBloq()}catch(_){};[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
       try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
     hayVersion(tag,prueba){$('updTxt').textContent=prueba?'Mini actualización de prueba ('+tag+')':'con cositas nuevas para ti';$('upd').classList.add('on')},
     pideOrigen(){$('updTxt').textContent='Activa "Permitir de esta fuente", vuelve y toca Actualizar';$('updBtn').disabled=false;$('upd').classList.remove('bajando')},

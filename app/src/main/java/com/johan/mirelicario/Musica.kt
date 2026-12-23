@@ -19,6 +19,9 @@ object Musica {
     private var gestor: MediaSessionManager? = null
     private var control: MediaController? = null
     var alCambiar: (() -> Unit)? = null
+    /** Otros que quieren enterarse de los cambios (el reproductor de la pantalla de bloqueo). */
+    val oyentes = mutableListOf<() -> Unit>()
+    fun ctrl(): MediaController? = control
 
     private val cb = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) = avisar()
@@ -68,7 +71,7 @@ object Musica {
         avisar()
     }
 
-    private fun avisar() { alCambiar?.invoke() }
+    private fun avisar() { alCambiar?.invoke(); oyentes.toList().forEach { it() } }
 
     fun estado(): String {
         val c = control
@@ -104,9 +107,9 @@ object Musica {
     }
 
     /** Quita lo que Spotify agrega al artista, como " • Recommended for you". */
-    private fun limpiar(a: String): String = a.split(" • ", " · ").first().trim()
+    fun limpiar(a: String): String = a.split(" • ", " · ").first().trim()
 
-    private fun esAnuncio(t: String, a: String, dur: Long): Boolean {
+    fun esAnuncio(t: String, a: String, dur: Long): Boolean {
         val tl = t.lowercase().trim()
         val al = a.lowercase().trim()
         val inicios = listOf("anuncio", "advertisement", "publicidad", "ad •", "patrocinado", "sponsored")
@@ -124,6 +127,8 @@ object Musica {
         else c.transportControls.play()
     }
 
+    fun play() { control?.transportControls?.play() }
+    fun pausa() { control?.transportControls?.pause() }
     fun siguiente() { control?.transportControls?.skipToNext() }
     fun anterior() { control?.transportControls?.skipToPrevious() }
     fun irA(ms: Long) { control?.transportControls?.seekTo(ms) }
