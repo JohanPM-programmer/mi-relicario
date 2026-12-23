@@ -116,6 +116,9 @@ class BloqueoActivity : ComponentActivity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/bloqueo.html")
         ContextCompat.registerReceiver(this, desbloqueo, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED)
         Musica.oyentes.add(oyente)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { finish() }
+        })
     }
 
     /** Si la pantalla se enciende y el celular no está bloqueado (por ejemplo, se volvió a encender
@@ -159,8 +162,6 @@ class BloqueoActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { finish() }
 
     private fun enviar() {
         if (!listo) return

@@ -32,7 +32,9 @@ class Burbuja(private val ctx: Context) {
 
         fun tienePermisoUso(ctx: Context): Boolean {
             val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-            val modo = ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+            val modo = if (android.os.Build.VERSION.SDK_INT >= 29)
+                ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+            else @Suppress("DEPRECATION") ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
             return modo == AppOpsManager.MODE_ALLOWED
         }
     }
