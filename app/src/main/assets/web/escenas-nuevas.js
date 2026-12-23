@@ -212,19 +212,22 @@ draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s,B=thi
 tap(nx,ny){const L=this.L;for(let i=0;i<14;i++)this.bub.push({x:nx*L+rnd(-5,5),y:ny*L+rnd(-3,3),v:rnd(14,26)});this.hearts.push({x:nx*L-3,y:ny*L-6,a:1,v:9})}};
 
 /* ======================= 7. Fuegos artificiales ======================= */
+/* J ♥ A con cada parte por separado y espacio entre ellas: [x,y,parte] */
+function textPtsJA(){const [c,g]=mk(84,26);g.fillStyle='#fff';g.font='bold 18px sans-serif';g.textAlign='center';g.textBaseline='middle';const pts=[];
+  [['J',16],['\u2665',42],['A',68]].forEach(([ch,cx],k)=>{g.clearRect(0,0,84,26);g.fillText(ch,cx,14);const d=g.getImageData(0,0,84,26).data;for(let y=0;y<26;y++)for(let x=0;x<84;x++)if(d[(y*84+x)*4+3]>140)pts.push([(x-42)/32,(y-13)/32,k])});return pts}
 function textPts(txt,L){const [c,g]=mk(60,24);g.fillStyle='#fff';g.font='bold 18px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,30,13);const d=g.getImageData(0,0,60,24).data,pts=[];for(let y=0;y<24;y+=1)for(let x=0;x<60;x+=1)if(d[(y*60+x)*4+3]>140)pts.push([(x-30)/30,(y-12)/30]);return pts}
 const Fuegos={id:'fuegos',fecha:['12-31','01-01','06-05','mes'],forzar:['12-31','01-01'],pal:{bg:'#e4dcf4',ac:'#a07ad8'},
 init(w,h){const [L,s]=setup(this,w);const [st,sg]=mk(L,L);dgrad(sg,0,0,L,L*.8,['#06061a','#0c0c2a','#16143c','#211c4e','#30265e']);
   const C=Math.round(L*.74);let x=0;this.win=[];while(x<L){const bw=Math.round(rnd(5,12)*s),bh=Math.round(rnd(.04,.14)*L);rc(sg,x,C-bh,bw,L,'#14122a');for(let wy=C-bh+2;wy<C-1;wy+=3)for(let wx=x+1;wx<x+bw-1;wx+=2)if(Math.random()<.2){px(sg,wx,wy,'#e8c070');this.win.push([wx,wy])}x+=bw}
   const G=Math.round(L*.84);for(let x2=0;x2<L;x2++){const y=ridgeY(x2,G,L*.02,.03,4);rc(sg,x2,y,1,L,'#1a1430')}this.G=G;
-  this.st=st;this.S=stars(50,L,L*.5);this.rk=[];this.pt=[];this.next=.5;this.flash=0;this.TXT=textPts('J♥A',L);this.hearts=[];
+  this.st=st;this.S=stars(50,L,L*.5);this.rk=[];this.pt=[];this.next=.5;this.flash=0;this.TXT=textPtsJA();this.hearts=[];
   const n=new Date(),md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
   if(md==='06-05')this.msg='¡Feliz cumpleaños, Ale!';else if(md==='12-31')this.msg='¡Por un año más juntos!';else if(md==='01-01')this.msg='¡Feliz Año Nuevo, amor!';
   else if(n.getDate()===11){const m=(n.getFullYear()-2026)*12+n.getMonth()-11;this.msg=m>0&&m%12===0?'¡Feliz aniversario, amor!':'¡Feliz mes, amor!'}else this.msg=''},
-launch(x,ty,kind){this.rk.push({x,y:this.L*.74,ty,vx:rnd(-3,3),kind:kind||pick(['circulo','circulo','anillo','corazon','sauce','circulo','letras']),c:pick(['#ff7fae','#ffd27a','#c9a6ff','#9fe8ff','#e2384e','#ffffff'])})},
+launch(x,ty,kind){kind=kind||pick(['circulo','circulo','anillo','corazon','sauce','circulo','letras']);if(kind==='letras')x=Math.min(this.L*.66,Math.max(this.L*.34,x));this.rk.push({x,y:this.L*.74,ty,vx:kind==='letras'?0:rnd(-3,3),kind,c:pick(['#ff7fae','#ffd27a','#c9a6ff','#9fe8ff','#e2384e','#ffffff'])})},
 burst(r){const n=r.kind==='letras'?0:70,L=this.L,s=this.s;this.flash=1;
   if(r.kind==='corazon'){for(let i=0;i<60;i++){const q=i/60*6.283,hx_=16*Math.pow(Math.sin(q),3),hy_=-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q));this.pt.push({x:r.x,y:r.y,vx:hx_*2.2*s,vy:hy_*2.2*s,l:1.8,c:'#ff7fae',g:.3})}return}
-  if(r.kind==='letras'){const xs=this.TXT.map(q=>q[0]),mn=Math.min(...xs),mx=Math.max(...xs);for(const [px_,py_] of this.TXT){const u=(px_-mn)/(mx-mn||1),cor=u>.36&&u<.64;this.pt.push({x:r.x,y:r.y,vx:px_*240*s,vy:py_*240*s,l:3.8,c:cor?pick(['#ff2e5a','#ff4f75']):pick(['#ffe48a','#fff3c4','#ffd060']),g:.1,drag:.9})}return}
+  if(r.kind==='letras'){const COL=[['#ffd54a','#ffe78a','#ffc21f'],['#ff3d6e','#ff5c86','#ff2357'],['#8fd8ff','#b8e8ff','#6cc8ff']];for(const [px_,py_,k] of this.TXT)this.pt.push({x:r.x,y:r.y,vx:px_*220*s,vy:py_*220*s,l:3.8,c:pick(COL[k]),g:.1,drag:.9});return}
   for(let i=0;i<n;i++){const a=i/n*6.283,v=(r.kind==='anillo'?40:rnd(14,42))*s;this.pt.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:r.kind==='sauce'?2.4:1.3,c:r.c,g:r.kind==='sauce'?1:.6})}},
 draw(c,w,h,t){const dt=tick(this)(t),g=this.g,gg=this.gg,L=this.L,s=this.s;gg.clearRect(0,0,L,L);g.drawImage(this.st,0,0);drawStars(g,gg,this.S,t);
   if(this.flash>0){g.globalAlpha=this.flash*.12;rc(g,0,0,L,L*.74,'#ffd6ea');g.globalAlpha=1;this.flash-=dt*2}
