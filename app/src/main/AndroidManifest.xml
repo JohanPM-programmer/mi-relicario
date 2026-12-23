@@ -37,6 +37,17 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".BloqueoActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".bloqueo"
+            android:screenOrientation="portrait"
+            android:noHistory="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
         <receiver android:name=".BotonReproductor" android:exported="false" />
         <service
             android:name=".MusicaListener"

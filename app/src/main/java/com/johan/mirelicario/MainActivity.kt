@@ -190,6 +190,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun escena(id: String, fijo: Boolean, lista: String) =
             Reproductor.ponerEscena(id, fijo, lista.split(",").filter { it.isNotBlank() })
         @JavascriptInterface fun escenaPendiente(): String = Reproductor.tomarPendiente()
+        @JavascriptInterface fun modoBloqueo(): Boolean = Bloqueo.activo(this@MainActivity)
+        @JavascriptInterface fun cambiarModoBloqueo(on: Boolean) { Reproductor.prefs(this@MainActivity).edit().putBoolean("modoBloqueo", on).apply() }
+        @JavascriptInterface fun probarBloqueo() = runOnUiThread { startActivity(Intent(this@MainActivity, BloqueoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         @JavascriptInterface fun bloqueoActivo(): Boolean = Reproductor.activo(this@MainActivity)
         @JavascriptInterface fun notifPermitida(): Boolean = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Mi Relicario</title>
+<style>
+@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(fuentes/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fuentes/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fuentes/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Dancing Script';font-weight:600;font-display:swap;src:url(fuentes/dancing-script-latin-600-normal.woff2) format('woff2')}
+:root{--bg:#2a1530;--ac:#e07aa8;--top:34px;--bot:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140a18;font-family:Nunito,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#fondo{position:fixed;inset:0;background:#1e1024;background:radial-gradient(90% 55% at 50% 46%,color-mix(in srgb,var(--ac) 55%,#2a0f33),transparent 75%),linear-gradient(180deg,color-mix(in srgb,var(--ac) 22%,#1a0a22),color-mix(in srgb,var(--ac) 30%,#12061a) 55%,#08030c);transition:background 1.2s}
+#todo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 10px) 22px calc(var(--bot) + 14px);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .35s}
+#hora{flex:none;font-weight:800;font-size:min(68px,9vh);line-height:1;letter-spacing:-1px;text-shadow:0 4px 24px #0006}
+#fecha{flex:none;margin-top:4px;font-weight:700;font-size:15px;opacity:.9}
+#juntos{flex:none;margin-top:2px;font:600 21px/1.2 'Dancing Script',cursive;color:#ffd6ea;text-shadow:0 2px 10px #0005}
+#notifs{margin-top:8px;flex:none;padding:7px 14px;border-radius:20px;background:#ffffff26;backdrop-filter:blur(6px);font-weight:700;font-size:13px;display:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notifs.on{display:block}
+#card{position:relative;margin-top:auto;width:min(82vw,36vh);aspect-ratio:1;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px -10px #0009,0 0 0 1px #ffffff40 inset;background:#2a1530;flex:none}
+#card canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s}
+#anun{opacity:0;image-rendering:pixelated}
+#card.ad #art{opacity:0}#card.ad #anun{opacity:1}
+#info{width:min(82vw,36vh);margin-top:14px;flex:none;text-align:left}
+#titulo{font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#artista{margin-top:2px;font-weight:700;font-size:14px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#barra{margin-top:12px;height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}#barra i{display:block;height:100%;width:0;background:#ffd6ea;border-radius:2px}
+#ctrl{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:10px;flex:none}
+#ctrl button{border:0;background:none;padding:6px;color:#fff;display:grid;place-items:center}
+#ctrl button:disabled{opacity:.35}
+#pp{width:62px;height:62px;border-radius:50%;background:#fff!important;color:#c2417a!important;box-shadow:0 8px 22px #0005}
+#abajo{margin-top:auto;padding-top:10px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+#desliza{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:13px;opacity:.85;animation:sube 2.2s ease-in-out infinite}
+@keyframes sube{50%{transform:translateY(-6px)}}
+#abrir{border:0;border-radius:18px;padding:8px 16px;background:#ffffff26;color:#fff;font:700 13px Nunito,sans-serif}
+</style></head>
+<body>
+<div id="fondo"></div>
+<div id="todo">
+  <div id="hora">--:--</div><div id="fecha"></div><div id="juntos"></div><div id="notifs"></div>
+  <div id="card"><canvas id="art"></canvas><canvas id="anun"></canvas></div>
+  <div id="info"><div id="titulo">Mi Relicario</div><div id="artista"></div><div id="barra"><i id="prog"></i></div></div>
+  <div id="ctrl">
+    <button id="ant" aria-label="Anterior"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+    <button id="pp" aria-label="Pausa"><svg id="ico" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="sig" aria-label="Siguiente"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+  </div>
+  <div id="abajo">
+    <div id="desliza"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l8-7 8 7"/></svg>Desliza hacia arriba para cerrar</div>
+    <button id="abrir">Desbloquear y abrir Mi Relicario</button>
+  </div>
+</div>
+<script src="hd.js"></script>
+<script src="personajes.js"></script>
+<script src="kitty.js"></script>
+<script src="personajes-hd.js"></script>
+<script src="anuncio-kitty.js"></script>
+<script src="escenas.js"></script>
+<script src="escenas-img.js"></script>
+<script src="escenas-3d.js"></script>
+<script src="escenas-nuevas.js"></script>
+<script src="escena-cuarto.js"></script>
+<script src="escena-lago.js"></script>
+<script src="escena-playa.js"></script>
+<script src="escena-cerezo.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const A=window.Android||{estado:()=>JSON.stringify({hay:true,titulo:'Die With A Smile',artista:'Lady Gaga, Bruno Mars',dur:252000,pos:42000,sonando:true,anuncio:false,puedeSaltar:true}),
+  escenaActual:()=>'',notifs:()=>JSON.stringify({n:2,apps:['WhatsApp']}),playPausa(){},siguiente(){},anterior(){},cerrar(){},desbloquear(){},margenes:()=>'34,16'};
+const SCENES=window.ESCENAS,DPR=Math.min(window.devicePixelRatio||1,2),cv=$('art'),ctx=cv.getContext('2d');
+let W=0,H=0,scene=null,sid='',st=0,est={hay:false},recibido=0;
+try{const [t,b]=A.margenes().split(',');document.documentElement.style.setProperty('--top',(+t||34)+'px');document.documentElement.style.setProperty('--bot',(+b||16)+'px')}catch(_){}
+function size(){const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(scene)scene.init(W,H)}
+function usar(id){let sc=SCENES.find(s=>s.id===id);if(!sc){const ok=SCENES.filter(s=>!s.fecha&&s.id!=='cumple');sc=ok[Math.random()*ok.length|0]}
+  scene=sc;sid=sc.id;scene.lt=null;scene.init(W,H);st=performance.now()/1000;document.documentElement.style.setProperty('--bg',sc.pal.bg);document.documentElement.style.setProperty('--ac',sc.pal.ac)}
+function revisarEscena(){let id='';try{id=A.escenaActual()}catch(_){}if(id&&id!==sid){cv.style.opacity=0;setTimeout(()=>{usar(id);cv.style.opacity=1},450)}}
+/* reloj y fecha */
+function reloj(){const d=new Date();$('hora').textContent=d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+  {const f=d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});$('fecha').textContent=f.charAt(0).toUpperCase()+f.slice(1)}
+  const n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,11,11))/864e5);$('juntos').textContent=(n===1?'1 día juntos':n+' días juntos')+' 💗'}
+function notifs(){try{const o=JSON.parse(A.notifs());const e=$('notifs');if(o.n>0){e.textContent='🔔 '+(o.n===1?'1 notificación':o.n+' notificaciones')+(o.apps&&o.apps.length?' · '+o.apps.join(', '):'');e.classList.add('on')}else e.classList.remove('on')}catch(_){}}
+/* música */
+function pintar(e){est=e||{hay:false};recibido=performance.now();
+  $('titulo').textContent=est.hay?(est.anuncio?'Un momentito…':est.titulo):'Mi Relicario';$('artista').textContent=est.hay?(est.anuncio?'Kitty espera contigo a que vuelva tu música':est.artista):'';
+  $('ico').innerHTML=est.sonando?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('pp').setAttribute('aria-label',est.sonando?'Pausa':'Reproducir');
+  $('ant').disabled=$('sig').disabled=!!est.anuncio;
+  const card=$('card');if(est.anuncio&&!card.classList.contains('ad')){card.classList.add('ad');AnuncioKitty.empezar($('anun'))}else if(!est.anuncio&&card.classList.contains('ad')){card.classList.remove('ad');AnuncioKitty.parar()}
+  revisarEscena()}
+window.bloq={actualizar:e=>pintar(e)};
+$('pp').onclick=()=>A.playPausa();$('sig').onclick=()=>A.siguiente();$('ant').onclick=()=>A.anterior();
+$('abrir').onclick=()=>A.desbloquear();
+/* deslizar hacia arriba para cerrar */
+const todo=$('todo');let y0=null,dy=0;
+addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;todo.style.transition='none'});
+addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.min(0,e.clientY-y0);todo.style.transform=`translateY(${dy}px)`;todo.style.opacity=1+dy/500});
+addEventListener('pointerup',e=>{if(y0==null)return;todo.style.transition='';const lejos=dy<-110;y0=null;
+  if(lejos){todo.style.transform='translateY(-100%)';todo.style.opacity=0;setTimeout(()=>A.cerrar(),300)}
+  else{todo.style.transform='';todo.style.opacity=1;if(Math.abs(dy)<6){const r=cv.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom&&scene&&scene.tap&&!est.anuncio)scene.tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}}});
+/* arranque */
+size();let id0='';try{id0=A.escenaActual()}catch(_){}usar(id0);
+try{pintar(JSON.parse(A.estado()))}catch(_){}
+reloj();notifs();setInterval(reloj,1000);setInterval(notifs,3000);setInterval(()=>{try{pintar(JSON.parse(A.estado()))}catch(_){}},2000);
+addEventListener('resize',size);
+function frame(now){if(scene&&W){try{scene.draw(ctx,W,H,now/1000-st)}catch(e){}}
+  if(est.hay&&est.dur>0){const p=est.pos+(est.sonando?performance.now()-recibido:0);$('prog').style.width=Math.min(100,p/est.dur*100)+'%'}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

@@ -80,6 +80,8 @@ object Reproductor {
         programar()
     }
 
+    fun escenaActual(): String = escena ?: ""
+
     /** Escena que eligió el reproductor mientras la app no se veía (se entrega una sola vez). */
     fun tomarPendiente(): String = (escenaPendiente ?: "").also { escenaPendiente = null }
 
