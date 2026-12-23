@@ -67,6 +67,8 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   /* ---- Johan y Ale ---- */
   let jx=null,quietos=false,escribe=false;
   if(lp<9){jx=-14+92*ease(lp/9)}else if(lp<23){jx=78;quietos=true;escribe=lp>=9.5&&lp<15}else if(lp<33){jx=78+92*ease((lp-23)/10)}
+  const kAntes=!!(jx!=null&&this.kpos&&this.kpos[1]<camY(jx));
+  if(kAntes)this.kitty(g,gg,t,tc,cubre);
   if(jx!=null){const y=camY(jx),fr=quietos?1:(t*6|0)%4;
     g.drawImage(P.ALE[(fr+2)%4],Math.round(jx-12),Math.round(camY(jx-12)-26));
     g.drawImage(P.JOHAN[fr],Math.round(jx),Math.round(y-26));
@@ -77,7 +79,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     if(lp>=19.4&&lp<23&&Math.random()<dt*3)this.hearts.push({x:rnd(jx-8,jx+10),y:y-30,a:1})}
 
   /* ---- Kitty (ciclo de 30 s) ---- */
-  this.kitty(g,gg,t,tc,cubre);
+  if(!kAntes)this.kitty(g,gg,t,tc,cubre);
 
   /* ---- sorpresas ---- */
   this.nextSh-=dt;if(this.nextSh<=0&&!this.sh){this.sh={x:rnd(110,190),y:rnd(6,30),k:0};this.nextSh=rnd(55,100)}

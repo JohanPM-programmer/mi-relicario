@@ -80,6 +80,9 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   const Z=2,FY=178,txt=[];
   /* Ale */
   if(tc<33){dz(g,P.ALE_DUERME,56,133,Z);if(tc<25||tc>27.5){const z=(tc*.6)%2;g.globalAlpha=1-z/2;g.fillStyle='#8a6fd0';g.font='bold 6px Nunito,sans-serif';g.fillText('z',70-z*2,104-z*6);g.globalAlpha=1}}
+  /* Kitty va antes que los que están de pie: siempre está más al fondo (alfombra) que ellos */
+  if(this.kitty)this.kpos=this.kitty.draw(g,t,tc);
+  if(tc<33){}
   else if(tc<35){dz(g,P.ALE[1],108,FY,Z);txt.push(['!',125,124,1])}
   else if(tc<38){const k=(tc-35)/3;dz(g,P.ALE[(tc*6|0)%4],lerp(108,124,k),FY,Z);if(Math.random()<dt*6)this.hearts.push({x:150+rnd(0,26),y:140,a:1,v:rnd(8,14)})}
   else if(tc<41.5)dz(g,P.ALE[1],124,FY,Z);
@@ -92,8 +95,6 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   else if(tc>=27.5&&tc<33){this.beso=0;const k=(tc-27.5)/5.5,x=lerp(70,215,k);saco(g,x+5,FY-30);dz(g,P.SANTA[(tc*6|0)%4],x,FY,Z)}
   else if(tc>=38&&tc<41.5){const k=clamp((tc-38)/2.5,0,1),x=lerp(205,154,k);dz(g,k<1?P.SANTA_L[(tc*6|0)%4]:P.SANTA_L[1],x,FY,Z);txt.push(['¡Jo jo jo!',x+14,124,clamp((tc-38.3)*3,0,1)])}
   if(tc>=41.5){dz(g,P.ABRAZO_SANTA,124,FY,Z);if(Math.random()<dt*5)this.hearts.push({x:150+rnd(-8,8),y:128,a:1,v:rnd(8,13)})}
-  /* Kitty */
-  if(this.kitty)this.kpos=this.kitty.draw(g,t,tc);
   /* corazones */
   for(const hh of this.hearts){hh.y-=hh.v*dt;hh.a-=dt*.45;if(hh.a>0){g.globalAlpha=Math.min(1,hh.a*1.4);corazon(g,Math.round(hh.x),Math.round(hh.y),'#ff5c8a');g.globalAlpha=1}}
   this.hearts=this.hearts.filter(hh=>hh.a>0);

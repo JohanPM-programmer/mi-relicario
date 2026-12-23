@@ -98,6 +98,10 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   if(this.lampK>.02){gg.globalAlpha=.32*this.lampK*(.92+.08*Math.sin(t*3));gg.fillStyle='#ffd7a0';gg.beginPath();gg.arc(180,104,9,0,7);gg.fill();gg.globalAlpha=1;
     for(let i=0;i<6;i++){const a=t*.15+i*1.3,x=176+Math.sin(a*1.7+i)*12,y=108+Math.cos(a+i*2)*10;g.globalAlpha=.35*this.lampK;px(g,x,y,'#fff1d6');g.globalAlpha=1}}
 
+  /* ---- profundidad: quien está más al fondo (más arriba) se dibuja primero ---- */
+  const pieP=sentados?121:(tc<5.4?172:172-(172-124)*((tc-5.4)/3.2));
+  const kAntes=!!(this.kpos&&this.kpos[1]<pieP);
+  if(kAntes)this.kitty(g,gg,t,tc);
   /* ---- Johan y Ale ---- */
   if(!sentados){
     if(tc<5.4){const x=-28+(58+28)*(tc/5.4),fr=(t*6|0)%4;g.drawImage(P.JOHAN[fr],Math.round(x),172-27);g.drawImage(P.ALE[(fr+2)%4],Math.round(x+11),172-27);px(g,x+10,160,SK);px(g,x+11,160,SK)}
@@ -111,7 +115,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     if(lean&&Math.random()<dt*.5)this.hearts.push({x:rnd(72,82),y:100,a:1})}
 
   /* ---- Kitty ---- */
-  this.kitty(g,gg,t,tc);
+  if(!kAntes)this.kitty(g,gg,t,tc);
 
   /* ---- notas y corazones ---- */
   for(let i=this.notes.length-1;i>=0;i--){const n=this.notes[i];n.y-=dt*6;n.x+=Math.sin(n.y*.4)*.08;n.a-=dt*.32;if(n.a<=0){this.notes.splice(i,1);continue}n.k=true}

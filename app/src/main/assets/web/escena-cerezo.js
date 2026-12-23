@@ -54,6 +54,8 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
   let yy=null,mode='lejos',alpha=1;
   if(lp<10){yy=200-32*ease(lp/10);mode='lejos'}else if(lp<21){yy=168;mode='frente'}else if(lp<36){yy=168-40*ease((lp-21)/15);mode='lejos';alpha=clamp((36-lp)/3,0,1)}
   const flor=lp>=12.6&&lp<38;
+  const kAntes=!!(yy!=null&&this.kpos&&this.kpos[1]<yy);
+  if(kAntes)this.kitty(g,gg,t,tc);
   if(yy!=null){const k=esc(yy),x=cx(yy),fr=(t*5|0)%4;
     if(mode==='lejos'){dibE(g,P.JOHAN_B[fr],x-5.5*k,yy,k,alpha);dibE(g,P.ALE_B[(fr+2)%4],x+6*k,yy+1*k,k,alpha);g.globalAlpha=alpha;g.fillStyle=SK;g.fillRect(x-.4*k,yy-13*k,1.6*k,1*k);
       if(flor){this.flor(g,gg,x+6*k-1.6*k,yy+k-24.2*k,k)}g.globalAlpha=1;
@@ -69,7 +71,7 @@ draw(c,w,h,t){if(!this.ready){c.fillStyle=this.pal.bg;c.fillRect(0,0,w,h);return
     this.pos=[x,yy-14*k,k]}else this.pos=null;
 
   /* ---- Kitty (ciclo 30 s) ---- */
-  this.kitty(g,gg,t,tc);
+  if(!kAntes)this.kitty(g,gg,t,tc);
 
   /* ---- pétalos que caen ---- */
   this.nextRaf-=dt;if(this.nextRaf<=0){this.rafaga=5;this.nextRaf=rnd(60,100);for(let i=0;i<40;i++)this.pet.push({...this.petalo(true),x:rnd(-60,40),y:rnd(0,150),v:rnd(8,16)})}
