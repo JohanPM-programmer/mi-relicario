@@ -187,6 +187,9 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface fun portada(b64: String) = Reproductor.ponerPortada(b64)
+        @JavascriptInterface fun escena(id: String, fijo: Boolean, lista: String) =
+            Reproductor.ponerEscena(id, fijo, lista.split(",").filter { it.isNotBlank() })
+        @JavascriptInterface fun escenaPendiente(): String = Reproductor.tomarPendiente()
         @JavascriptInterface fun bloqueoActivo(): Boolean = Reproductor.activo(this@MainActivity)
         @JavascriptInterface fun notifPermitida(): Boolean = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED

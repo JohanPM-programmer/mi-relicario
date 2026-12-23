@@ -233,7 +233,7 @@ const okScene=sc=>!sc.fecha||(Array.isArray(sc.fecha)?sc.fecha.some(okFecha):okF
 const NOMBRES={rosa:'Rosa de "te amo"',ascii:'Ramo de lirios',tejados:'Tejados de noche','prado-img':'Prado al atardecer',lago:'Lago y muelle',cuarto:'Cuarto con lluvia',cerezo:'Túnel de cerezos',geminis:'Géminis',hongos:'Bosque de hongos',playa:'Playa de noche',linternas:'Linternas flotantes',cumple:'Cumpleaños',aurora:'Aurora boreal',nieve:'Muñecos de nieve',mar:'Fondo del mar',fuegos:'Fuegos artificiales',mes:'Días juntos',neon:'Ciudad neón'};
 const store={get(k,d){try{const v=localStorage.getItem('ale_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ale_'+k,JSON.stringify(v))}catch(e){}}};
 let modo=store.get('modo','aleatorio'),fijo=store.get('fijo',null),bolsa=store.get('bolsa',[]);
-function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;mandarPortada();
+function show(k){lastScene=k;scene=SCENES[k];scene.lt=null;scene.init(W,H);st=performance.now()/1000;avisarEscena();
   document.documentElement.style.setProperty('--bg',scene.pal.bg);document.documentElement.style.setProperty('--ac',scene.pal.ac);if(window.Android&&Android.colorFondo)Android.colorFondo(scene.pal.bg);pintarLista()}
 function siguienteAleatoria(){const ok=SCENES.map((sc,i)=>i).filter(i=>okScene(SCENES[i]));bolsa=bolsa.filter(id=>ok.some(i=>SCENES[i].id===id));
   if(!bolsa.length){bolsa=ok.map(i=>SCENES[i].id);for(let i=bolsa.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bolsa[i],bolsa[j]]=[bolsa[j],bolsa[i]]}if(lastScene>=0&&bolsa[0]===SCENES[lastScene].id&&bolsa.length>1)bolsa.push(bolsa.shift())}
@@ -264,6 +264,8 @@ function fraseJuntos(d){const h='\u00a0♥',n=new Date(),m=(n.getFullYear()-2026
   if(esp[d])return esp[d]+h;
   let k;do{k=Math.random()*FRASES.length|0}while(k===ultFrase&&FRASES.length>1);ultFrase=k;
   return FRASES[k].replace('{n}',d)+h}
+const SIN_PORTADA=['mes','cumple','fuegos'];
+function avisarEscena(){if(!NAT||!Android.escena)return;try{Android.escena(scene.id,modo==='fijo',SCENES.filter(sc=>okScene(sc)&&!SIN_PORTADA.includes(sc.id)).map(sc=>sc.id).join(','))}catch(_){}if(SIN_PORTADA.includes(scene.id))mandarPortada()}
 let portT;function mandarPortada(){if(!NAT||!Android.portada)return;clearTimeout(portT);const sc=scene;portT=setTimeout(()=>{if(scene!==sc)return;try{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(cv,0,0,512,512);Android.portada(c.toDataURL('image/jpeg',.86).split(',')[1])}catch(_){}} ,2200)}
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 
@@ -335,7 +337,7 @@ if(NAT){
       if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);$('playlist').classList.remove('oculto');return}
       const k=e.titulo+'|'+e.artista;
       s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
-      if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){cv.classList.add('fade');setTimeout(()=>{setScene();cv.classList.remove('fade')},450)}primera=false}
+      if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){const pend=NAT&&Android.escenaPendiente?Android.escenaPendiente():'',pk=pend?SCENES.findIndex(sc=>sc.id===pend):-1;cv.classList.add('fade');setTimeout(()=>{if(pk>=0)show(pk);else setScene();cv.classList.remove('fade')},450)}primera=false}
       $('seek').disabled=s.ad||!e.puedeAdelantar;$('playlist').classList.toggle('oculto',!!e.sonando)},
     alVolver(){try{pintarBloq()}catch(_){};[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
       try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},

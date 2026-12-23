@@ -34,6 +34,13 @@ object Reproductor {
     private var portada: Bitmap? = null
     private var kitty: Bitmap? = null
     private var pendiente = false
+    /* escena actual (la elige la app; con el celular bloqueado la elige el reproductor) */
+    private var escena: String? = null
+    private var fijo = false
+    private var candidatos = listOf<String>()
+    private var escenaPendiente: String? = null
+    private var ultimaClave: String? = null
+    private var conPortada: Set<String>? = null
     private val oyente: () -> Unit = { programar() }
 
     fun prefs(ctx: Context) = ctx.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -55,6 +62,26 @@ object Reproductor {
         pendiente = true
         main.postDelayed({ pendiente = false; actualizar() }, 250)
     }
+
+    private fun portadas(ctx: Context): Set<String> = conPortada ?: (try {
+        ctx.assets.list("web/portadas")?.map { it.removeSuffix(".jpg") }?.toSet()
+    } catch (_: Exception) { null } ?: emptySet()).also { conPortada = it }
+
+    private fun cargarPortada(ctx: Context, id: String): Boolean = try {
+        ctx.assets.open("web/portadas/$id.jpg").use { BitmapFactory.decodeStream(it) }?.let { portada = it; true } ?: false
+    } catch (_: Exception) { false }
+
+    /** La app avisa qué escena está mostrando, si está en modo fijo y qué escenas puede usar al azar. */
+    fun ponerEscena(id: String, esFijo: Boolean, lista: List<String>) {
+        val ctx = app ?: return
+        escena = id; fijo = esFijo; escenaPendiente = null
+        candidatos = lista.filter { it in portadas(ctx) }
+        cargarPortada(ctx, id)
+        programar()
+    }
+
+    /** Escena que eligió el reproductor mientras la app no se veía (se entrega una sola vez). */
+    fun tomarPendiente(): String = (escenaPendiente ?: "").also { escenaPendiente = null }
 
     /** La app manda una foto de la escena que se está viendo (JPG en base64). */
     fun ponerPortada(b64: String) {
@@ -102,6 +129,15 @@ object Reproductor {
         val crudo = md.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
         val dur = md.getLong(MediaMetadata.METADATA_KEY_DURATION)
         val anuncio = Musica.esAnuncio(titulo, crudo, dur)
+        val clave = "$titulo|$crudo"
+        if (clave != ultimaClave) {
+            /* cambió la canción con la app oculta (por ejemplo, desde la pantalla de bloqueo): elegir escena aquí */
+            if (ultimaClave != null && !anuncio && !MainActivity.visible && !fijo) {
+                val opciones = candidatos.filter { it != escena }
+                if (opciones.isNotEmpty()) { val n = opciones.random(); escena = n; escenaPendiente = n; cargarPortada(ctx, n) }
+            }
+            ultimaClave = clave
+        }
         val ps = c.playbackState
         val sonando = ps?.state == PlaybackState.STATE_PLAYING
         val d = dias()
