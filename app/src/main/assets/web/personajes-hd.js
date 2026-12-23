@@ -18,12 +18,26 @@ const OL='#24161d',SK='#efbc98',SK2='#d9a07c',SK3='#c98b69',BL='#f5a3a6';
 const HR='#221418',HR2='#36232b',HRJ='#3d2c38',HRA='#4e3134',HRA2='#6a4440';
 const GL='#e0306a',GLD='#a81f4c',GOLD='#e8b84a';
 const C={J:{top:'#e2384e',top2:'#b5283c',top3:'#ff7484',pants:'#383d72',pants2:'#2a2e58',pants3:'#4a5090',shoe:'#f7f3f3',sole:'#c8bfc5',acc:'#e2384e'},
+         S:{top:'#d8283e',top2:'#a31c30',top3:'#ff5d70',pants:'#c8243a',pants2:'#9a1a2d',pants3:'#e84a5c',shoe:'#2a2024',sole:'#141014',acc:'#2a2024'},
          A:{top:'#ffb6d0',top2:'#f08cb4',top3:'#ffd6e5',pants:'#aac6ec',pants2:'#8ca9d8',pants3:'#c4d8f4',shoe:'#fff6fa',sole:'#e8cfdc',acc:'#ff86b2'}};
 
 /* ===================== De perfil (mirando a la derecha), 13x25 ===================== */
-function lado(her,f,ang){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=ang!=null?ang:[1,0,-1,0][f]*.42,larg=ang!=null?4.6:4.2;
+function lado(her,f,ang,o){o=o||{};const S=o.santa,c=S?C.S:(her?C.A:C.J),dx=[[1,-1],[0,0],[-1,1],[0,0]][f],sw=ang!=null?ang:[1,0,-1,0][f]*.42,larg=ang!=null?4.6:4.2;
   return spr(13,25,(x,y)=>{
     const enCabeza=inE(x,y,6.6,6.8,4.6,4.9)||inE(x,y,11.1,8.4,.6,.75);
+    /* --- Santa con brazo en pose: el brazo va delante de la barba --- */
+    if(S&&ang!=null){const ax=6.6+Math.sin(sw)*larg,ay=12.9+Math.cos(sw)*larg;
+      if(inE(x,y,ax,ay,.66,.66))return SK;
+      if(inE(x,y,ax-Math.sin(sw)*.95,ay-Math.cos(sw)*.95,.78,.78))return '#f6f1ea';
+      if(seg(x,y,6.6,13,ax-Math.sin(sw)*.5,ay-Math.cos(sw)*.5,.72)&&y<12.4)return x<6.4?c.top2:c.top;}
+    /* --- Santa: gorro, barba y bigote --- */
+    if(S){
+      if(inE(x,y,1.3,2.5,1.05,1.05))return inE(x,y,1.0,2.2,.4,.4)?'#ffffff':'#e8e0d8';
+      if(y>=3.25&&y<4.55&&x>1.9&&x<11.3&&(enCabeza||y<4.2))return y<3.6?'#ffffff':(y>4.2?'#ddd3ca':'#f6f1ea');
+      if(inT(x,y,[2.4,3.4],[10.8,3.4],[1.7,1.9])||inT(x,y,[2.4,3.4],[6.8,.6],[10.8,3.4])||qd(x,y,[2.2,3],[3.5,.5],[6.6,.9],.9))return (x<4.6||y>2.9)?'#a31c30':(x>8.6?'#ff5d70':'#d8283e');
+      if(enCabeza&&x>7.4&&y>8.9&&inE(x,y,9.2,10.9,2.9,2.4))return (y>11.6||x<8.2)?'#e6ddd2':'#fbf7f1';
+      if(seg(x,y,9.3,9.55,11.3,9.35,.42))return '#fbf7f1';
+      if(y>11&&y<13.4&&x>6.4&&x<11&&inE(x,y,8.6,11.2,2.6,2.2))return y>12.6?'#ddd3ca':'#f6f1ea';}
     /* --- cara --- */
     if(enCabeza&&x>6.2&&y>5.2&&y<11.6){
       if(her){ /* lentes cat-eye */
@@ -49,7 +63,8 @@ function lado(her,f,ang){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],s
       const puntas=inE(x,y,7.4,2.6,4.1,1.8)||qd(x,y,[6,1.3],[10.4,.9],[11.6,4.1],.95);
       const flequillo=enCabeza&&x>6.6&&x<11.6&&y<4.7+.25*(x-6.6);
       const arriba=enCabeza&&(y<4.5||x<5.2||(x<7.2&&y<6.9)||(x>=6.3&&x<6.95&&y<8.6));
-      if(puntas||flequillo||arriba)return peloJ(x,y,6.2)}
+      if(S){if(enCabeza&&y>4.4&&(x<5.2||(x<7.2&&y<6.9)||(x>=6.3&&x<6.95&&y<8.6)))return peloJ(x,y,6.2)}
+      else if(puntas||flequillo||arriba)return peloJ(x,y,6.2)}
     /* oreja */
     if(inE(x,y,5.75,7.9,.72,.98))return inE(x,y,5.85,7.95,.32,.5)?SK3:SK;
     if(enCabeza)return (y>10.3||x<6.4)?SK2:SK;
@@ -60,14 +75,24 @@ function lado(her,f,ang){const c=her?C.A:C.J,dx=[[1,-1],[0,0],[-1,1],[0,0]][f],s
     /* brazo delantero que se balancea */
     const hx=6.6+Math.sin(sw)*larg,hy=12.9+Math.cos(sw)*larg;
     if(inE(x,y,hx,hy,.66,.66))return SK;
+    if(S&&inE(x,y,hx-Math.sin(sw)*.95,hy-Math.cos(sw)*.95,.78,.78))return '#f6f1ea';
     if(seg(x,y,6.6,13,hx-Math.sin(sw)*.5,hy-Math.cos(sw)*.5,.72))return x<6.4?c.top2:(her&&fr((x+y)*1.4)<.25?c.top3:c.top);
     /* cuerpo */
     if(her){if(y>=12&&y<17.6){const hw=2.75+(y-12)*.24;if(Math.abs(x-6.5)<=hw){if(y>17)return c.top2;if(x<4.3)return c.top2;return (fr(x*1.1)<.16&&y>12.8?c.top3:c.top)}}}
     else if(y>=12&&y<18.7&&x>=3.2&&x<9.8){
       if(inE(x,y,4.3,12.5,1.6,1.1))return c.top2;
-      if(y>=12.7&&y<14.8&&(Math.abs(x-8.75)<.14||Math.abs(x-9.3)<.14))return '#fff1f1';
-      if(y>=16.1&&y<16.36&&x>6&&x<9.4)return c.top2;
+      if(S){if(y>=15.5&&y<16.6)return (x>7.4&&x<8.9)?(inE(x,y,8.15,16.05,.45,.32)?'#a31c30':'#e8b84a'):'#2a2024';
+        if(y>=17.7)return x<4.3?'#ddd3ca':'#fbf7f1';
+        if(x>7.9&&x<8.6&&y<15.5)return '#fbf7f1'}
+      else{if(y>=12.7&&y<14.8&&(Math.abs(x-8.75)<.14||Math.abs(x-9.3)<.14))return '#fff1f1';
+      if(y>=16.1&&y<16.36&&x>6&&x<9.4)return c.top2;}
       if(y>18.1||x<4.3)return c.top2;if(x>8.3&&y<15.2)return c.top3;return c.top}
+    /* sentado de perfil: muslos hacia adelante y pantorrillas hacia abajo */
+    if(o.sent){const by=her?17.6:18.7;
+      if(y>=by&&y<by+2.3&&x>=3.4&&x<11.4)return (y>by+1.6||x<4.2)?c.pants2:c.pants;
+      if(x>=9.2&&x<11.3&&y>=by+2.3&&y<23)return x>10.8?c.pants3:c.pants;
+      if(y>=23&&y<25&&x>=9&&x<12.6){if(y>24.35)return c.sole;if(!her&&!S&&y<23.5&&x>10.8)return c.acc;if(her&&inE(x,y,11.4,23.7,.32,.32))return c.acc;return c.shoe}
+      return 0}
     /* piernas */
     const by=her?17.6:18.7;
     for(let i=0;i<2;i++){if(y<by||y>=23)continue;const lx=(i?6.9:4.3)+dx[i]*(y-by)/4,wd=her?2.1+(y-by)*.12:1.85;
@@ -243,5 +268,44 @@ const POSES={J_OFRECE:pose(false,1.62),J_OFRECE_MANO:mano(1.62),A_MANO_L:pose(tr
   PAREJA_SENALA:pegar(vacio(29,21),parejaHD(true)),A_B_SENALA:pegar(vacio(15,27),espaldas(true,1,true)),A_B_SENALA_MANO:[1+12.3,1+4.2],
   J_LANZA:pose(false,3.75),J_TIRA:pose(false,1.75),A_LANZA_L:pose(true,3.75,true),A_TIRA_L:pose(true,1.75,true),
   J_LANZA_MANO:mano(3.75),J_TIRA_MANO:mano(1.75),A_LANZA_L_MANO:mano(3.75,true),A_TIRA_L_MANO:mano(1.75,true)};
+/* Ale dormida, recostada de lado en un sillón, con su mantita (28x13) */
+const MANTA='#e6d6f6',MANTA2='#cbb3ea',MANTA3='#a98bd6';
+const ALE_DUERME=spr(28,13,(x,y)=>{
+  /* lazo */
+  if(inE(x,y,2.4,2.5,1.05,.8)||inE(x,y,4.4,1.7,1.05,.8))return inE(x,y,3.4,2.1,.45,.45)?'#e05a8a':'#ff7fae';
+  const cab=inE(x,y,5.4,6.2,3.5,3.6);
+  /* pelo: arriba, a los lados y cayendo sobre el cojín */
+  if(cab&&(y<4.6+.4*Math.sin(x*2.2)||x<2.6||x>8.3))return peloA(x,y,5);
+  if(!cab&&(inE(x,y,1.6,8.6,1.5,3)||inE(x,y,9.2,8.4,1.3,2.4)))return peloA(x,y,4);
+  if(cab){
+    /* lentes finitos */
+    if((inE(x,y,4.15,6.7,1.05,.8)&&!inE(x,y,4.15,6.7,.72,.5))||(inE(x,y,6.75,6.7,1.05,.8)&&!inE(x,y,6.75,6.7,.72,.5)))return GL;
+    if(seg(x,y,5.15,6.55,5.75,6.55,.12))return GLD;
+    /* ojitos cerrados */
+    if(qd(x,y,[3.65,6.75],[4.15,7.15],[4.65,6.75],.12)||qd(x,y,[6.25,6.75],[6.75,7.15],[7.25,6.75],.12))return '#3a2430';
+    if(inE(x,y,3.4,8.1,.5,.3)||inE(x,y,7.5,8.1,.5,.3))return BL;
+    if(qd(x,y,[5,8.6],[5.45,8.95],[5.9,8.6],.11))return '#c0566e';
+    return (y>8.9)?SK2:SK}
+  /* cojín */
+  if(inE(x,y,4.6,11,4.4,1.9))return y>11.9?'#d8cfc6':'#f6f1ea';
+  /* manta tejida que la cubre, con rodillas recogidas */
+  const top=7.6-1.6*Math.exp(-(((x-21)/3.2)**2))-.4*Math.exp(-(((x-13)/3)**2));
+  if(x>=8.2&&x<27.4&&y>=top&&y<12.8){if(y>12)return MANTA3;if(fr(x*.7)<.18)return MANTA2;return (y<top+.7)?'#f4ecfc':MANTA}
+  /* hombro con su sweater rosado */
+  if(inE(x,y,9.4,9.4,1.4,1.3))return C.A.top;
+  return 0},OL);
+const ALE_DUERME_LO=pegar(vacio(30,15),ALE_DUERME);
+/* Santa: caminar, dejar regalo, shh y abrazo */
+const SANTA=[0,1,2,3].map(f=>pegar(vacio(15,27),lado(false,f,null,{santa:true})));
+const SANTA_L=[0,1,2,3].map(f=>pegar(vacio(15,27),voltear(lado(false,f,null,{santa:true}))));
+const pS=(a,izq)=>{const hi=lado(false,1,a,{santa:true});return pegar(vacio(15,27),izq?voltear(hi):hi)};
+const pSent=(her,a,izq,o)=>{const hi=lado(her,1,a,Object.assign({sent:true},o||{}));return pegar(vacio(15,27),izq?voltear(hi):hi)};
+Object.assign(POSES,{S_DEJA:pS(.75),S_DEJA_L:pS(.75,true),S_SHH:pS(2.25),S_SHH_L:pS(2.25,true),
+  J_SENT:pSent(false,.15),J_SENT_BRINDA:pSent(false,2.05),J_SENT_DA:pSent(false,1.55),A_SENT_L:pSent(true,.15,true),A_SENT_BRINDA_L:pSent(true,2.05,true),A_SENT_DA_L:pSent(true,1.55,true),
+  J_SENT_BRINDA_MANO:mano(2.05),A_SENT_BRINDA_L_MANO:mano(2.05,true),J_SENT_DA_MANO:mano(1.55),A_SENT_DA_L_MANO:mano(1.55,true)});
+const ABRAZO_SANTA=(()=>{const c=vacio(26,27);const hi=document.createElement('canvas');hi.width=52;hi.height=54;const g=hi.getContext('2d');g.imageSmoothingEnabled=false;
+  g.drawImage(lado(false,1,null,{santa:true}),0,0);g.drawImage(voltear(lado(true,1,null)),16,0);
+  g.fillStyle='#a31c30';g.fillRect(22,28,8,4);g.fillStyle=SK;g.fillRect(30,28,2,4);g.fillStyle='#f08cb4';g.fillRect(18,30,6,4);return pegar(c,hi)})();
+Object.assign(PJ,{SANTA,SANTA_L,ALE_DUERME:ALE_DUERME_LO,ABRAZO_SANTA});
 window.PJHD={lado,espaldas,sentado,POSES};
 })();

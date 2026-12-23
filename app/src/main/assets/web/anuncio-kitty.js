@@ -26,11 +26,18 @@ function paloma(g,x,y,t,vuela,izq){g.save();g.translate(x,y);if(izq)g.scale(-1,1
   R(g,4,-5.5,1,.5,'#f2a65a');R(g,3,-6,.5,.5,'#333');R(g,-4.5,-3.5,1.5,1,'#c9c9d6');
   if(vuela){const a=Math.sin(t*18);R(g,-2,-4-a*3,3,1+Math.abs(a)*1.5,'#c9c9d6');R(g,-2,-4.5-a*3,3,.5,'#6b6b7a')}else{R(g,-1.5,-3.5,3,1,'#c9c9d6');R(g,0,-1,.5,1,'#ff8fa8');R(g,1,-1,.5,1,'#ff8fa8')}
   g.restore()}
+/* Navidad: gorrito para Kitty sentada (x,y = esquina del sprite KITTY_SIT) y guirnalda de luces */
+const DIC=()=>new Date().getMonth()===11;
+function gorrito(g,x,y){if(!DIC())return;g.fillStyle='#a31c30';g.fillRect(x+6,y+1,9,2);g.fillStyle='#d8283e';g.fillRect(x+7,y-1,7,2);g.fillRect(x+9,y-3,4,2);g.fillRect(x+12,y-4,2,1.5);
+  g.fillStyle='#fbf7f1';g.fillRect(x+5.5,y+2.5,10,1.5);g.fillStyle='#ffffff';g.fillRect(x+13.5,y-5,2,2)}
+function guirnalda(g,cam,t){if(!DIC())return;const x0=cam[0],x1=cam[0]+cam[2],y0=cam[1]+1.5;g.fillStyle='#3f7d4e';
+  for(let x=x0;x<=x1;x+=.5)g.fillRect(x,y0+Math.sin((x-x0)/(x1-x0)*Math.PI)*3,.5,.8);
+  const C=['#ffd86b','#ff7fae','#8fd8ff','#c9a8ff'];for(let i=0;i<9;i++){const x=x0+4+i*(cam[2]-8)/8,y=y0+.8+Math.sin((x-x0)/(x1-x0)*Math.PI)*3,on=Math.sin(t*2.4+i*1.3)>-.2;g.fillStyle=on?C[i%4]:'#7a6a8a';g.fillRect(x-.75,y,1.5,2)}}
 const ESC=[
  {id:'ovillo',txt:'Kitty juega con su ovillo mientras vuelve tu música',bg:['#ffe6f0','#f7cadc','#efb6cc'],
   init(){this.k=KittyGuion([
     {k:'caminar',a:[26,60],b:[44,60],d:2},
-    {k:'accion',p:[44,60],d:2.5,fn:(g,k,p,t)=>{const tap=Math.sin(k*Math.PI*5)>.6;g.drawImage(PJ.KITTY_SIT,p[0]-10,p[1]-23);if(tap){R(g,p[0]+7,p[1]-7,2.5,2,'#fffaf5');R(g,p[0]+9,p[1]-7,.5,2,'#3b2a2c')}return p}},
+    {k:'accion',p:[44,60],d:2.5,fn:(g,k,p,t)=>{const tap=Math.sin(k*Math.PI*5)>.6;g.drawImage(PJ.KITTY_SIT,p[0]-10,p[1]-23);gorrito(g,p[0]-10,p[1]-23);if(tap){R(g,p[0]+7,p[1]-7,2.5,2,'#fffaf5');R(g,p[0]+9,p[1]-7,.5,2,'#3b2a2c')}return p}},
     {k:'correr',a:[44,60],b:[64,60],d:1.1},
     {k:'echar',p:[64,60],d:2.2},
     {k:'correr',a:[64,60],b:[26,60],d:2.2}])},
@@ -87,10 +94,10 @@ const ESC=[
     else if(r>=6&&r<7){const k=r-6;fuera=[lerp(50,74,k),lerp(46,60,k)-Math.sin(Math.PI*k)*10,'s']}else if(r>=7&&r<8)fuera=[74,60,'sit'];else if(r>=8&&r<9){const k=r-8;fuera=[lerp(74,50,k),lerp(60,46,k)-Math.sin(Math.PI*k)*10,'j']}
     const wob=(r>=9&&r<9.6)?Math.sin((r-9)*30)*.6:0,bx=34+wob;
     R(g,bx+2,36,28,5,'#8a5a30');/* interior */
-    if(peek>0){const sp=PJ.KITTY_SIT,top=46-peek*16;g.save();g.beginPath();g.rect(0,0,W,40);g.clip();g.drawImage(sp,Math.round(bx+16-10),Math.round(top));g.restore()}
+    if(peek>0){const sp=PJ.KITTY_SIT,top=46-peek*16;g.save();g.beginPath();g.rect(0,0,W,40);g.clip();g.drawImage(sp,Math.round(bx+16-10),Math.round(top));gorrito(g,Math.round(bx+16-10),Math.round(top));g.restore()}
     R(g,bx,40,32,20,'#dba66d');R(g,bx,40,32,1,'#b9824a');R(g,bx,59,32,1,'#b9824a');R(g,bx+15.5,40,1,6,'#c89356');R(g,bx+4,46,7,3,'#f3d7a8');
     R(g,bx-5,36,6,1,'#c89356');R(g,bx-5,37,6,3,'#dba66d');R(g,bx+31,36,6,1,'#c89356');R(g,bx+31,37,6,3,'#dba66d');sombra(g,bx+16,60.5,17);
-    if(fuera){if(fuera[2]==='sit'){sombra(g,74,60.5,8);g.drawImage(PJ.KITTY_SIT,64,37)}else{const sp=fuera[2]==='s'?PJ.KITTY[1]:PJ.KITTY_L[1];g.drawImage(sp,Math.round(fuera[0]-15),Math.round(fuera[1]-19))}}
+    if(fuera){if(fuera[2]==='sit'){sombra(g,74,60.5,8);g.drawImage(PJ.KITTY_SIT,64,37);gorrito(g,64,37)}else{const sp=fuera[2]==='s'?PJ.KITTY[1]:PJ.KITTY_L[1];g.drawImage(sp,Math.round(fuera[0]-15),Math.round(fuera[1]-19))}}
     if(r>=3&&r<5){corazon(g,bx+22,26-(r-3)*3,'#e0559a')}}},
  {id:'cojin',txt:'Kitty escucha música en su cojín',bg:['#ece3ff','#dccff9','#cbbcf2'],
   init(){},
@@ -110,7 +117,7 @@ function elegir(){let last=-1;try{last=+localStorage.getItem('anuncioKitty')}cat
 window.AnuncioKitty={ESC,
   empezar(cv,txt,forzar){if(st.on)return;st.on=true;st.i=forzar!=null?forzar:elegir();const e=ESC[st.i];e.init&&e.init();e.lt=null;if(txt)txt.textContent=e.txt;
     const cam=e.cam||[0,0,W,H];cv.width=Math.round(cam[2]*4);cv.height=Math.round(cam[3]*4);cv._x2=true;const g=cv.getContext('2d');const tf=()=>g.setTransform(4,0,0,4,-4*cam[0],-4*cam[1]);tf();g.imageSmoothingEnabled=false;st.t0=performance.now();
-    const loop=()=>{if(!st.on)return;const t=(performance.now()-st.t0)/1000;tf();g.clearRect(0,0,W,H);fondo(g,...e.bg);try{e.draw(g,t)}catch(err){}st.raf=requestAnimationFrame(loop)};loop()},
+    const loop=()=>{if(!st.on)return;const t=(performance.now()-st.t0)/1000;tf();g.clearRect(0,0,W,H);fondo(g,...e.bg);try{e.draw(g,t);guirnalda(g,cam,t)}catch(err){}st.raf=requestAnimationFrame(loop)};loop()},
   dibujar(cv,i,t){const e=ESC[i];cv.width=W*2;cv.height=H*2;cv._x2=true;const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;fondo(g,...e.bg);e.draw(g,t)},
   parar(){st.on=false;cancelAnimationFrame(st.raf)}};
 })();
