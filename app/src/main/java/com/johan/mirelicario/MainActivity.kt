@@ -94,6 +94,10 @@ class MainActivity : ComponentActivity() {
         visible = true
         Musica.conectar(this)
         Reproductor.iniciar(this)
+        /* si Android detuvo el servicio de notificaciones (ahorro de batería), volver a activarlo */
+        if (Musica.tienePermiso(this) && !MusicaListener.conectado) try {
+            android.service.notification.NotificationListenerService.requestRebind(android.content.ComponentName(this, MusicaListener::class.java))
+        } catch (_: Exception) {}
         pedirNotificaciones()
         if (listo) js("window.relicario&&relicario.alVolver()")
     }
@@ -118,6 +122,7 @@ class MainActivity : ComponentActivity() {
         requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
     }
 
+    @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)

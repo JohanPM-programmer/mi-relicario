@@ -79,6 +79,7 @@ class BloqueoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         abierta = true
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF140A18.toInt()))
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         WindowCompat.setDecorFitsSystemWindows(window, false)

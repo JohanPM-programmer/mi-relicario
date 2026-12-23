@@ -91,23 +91,30 @@ object Musica {
         val ps = c.playbackState
         val ahora = SystemClock.elapsedRealtime()
         val st = ps?.state ?: PlaybackState.STATE_NONE
-        val transitorio = st == PlaybackState.STATE_ERROR || st == PlaybackState.STATE_SKIPPING_TO_NEXT ||
-            st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS || st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING
+        /* "cambiando de canción" o error con la misma canción (Spotify gratis sin saltos): la música sigue */
+        val trabado = st == PlaybackState.STATE_ERROR || st == PlaybackState.STATE_SKIPPING_TO_NEXT || st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS
+        /* cargando: se mantiene el estado y la barra se queda quieta */
+        val cargando = st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING
         val aviso = if (st == PlaybackState.STATE_ERROR || ps?.errorMessage != null) "sinSaltos" else ""
         var sonando: Boolean
         var pos: Long
-        if (transitorio && titulo == okTitulo && okT > 0) {
+        val misma = titulo == okTitulo && okT > 0
+        if (trabado && misma) {
             sonando = okSonando
             pos = okPos + if (okSonando) ahora - okT else 0
             recuperando = true
+        } else if (cargando && misma) {
+            sonando = okSonando
+            pos = okPos
         } else {
             sonando = st == PlaybackState.STATE_PLAYING
             pos = ps?.position ?: 0L
             if (sonando && ps != null && ps.lastPositionUpdateTime > 0) pos += ((ahora - ps.lastPositionUpdateTime) * ps.playbackSpeed).toLong()
-            if (titulo != okTitulo) recuperando = false
-            else if (recuperando && okT > 0) {
+            if (!misma) recuperando = false
+            else if (recuperando) {
+                /* después de trabarse, Spotify a veces vuelve diciendo 0:00 aunque la canción siguió */
                 val estimado = okPos + if (okSonando) ahora - okT else 0
-                if (sonando && kotlin.math.abs(pos - estimado) > 3000) pos = estimado else recuperando = false
+                if (sonando && pos < 2500 && estimado > pos + 3000) pos = estimado else recuperando = false
             }
         }
         if (dur > 0) pos = pos.coerceIn(0, dur)

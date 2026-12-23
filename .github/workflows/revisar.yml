@@ -1,0 +1,27 @@
+name: Revisar código (Lint)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Lint
+        run: gradle lintDebug --no-daemon --continue || true
+      - name: Resumen
+        run: |
+          f=$(ls app/build/reports/lint-results-debug.txt 2>/dev/null || true)
+          if [ -n "$f" ]; then cat "$f"; else find app/build/reports -name "*.txt" -exec cat {} \; ; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lint
+          path: app/build/reports/

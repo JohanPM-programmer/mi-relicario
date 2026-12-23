@@ -17,6 +17,7 @@ import org.json.JSONObject
 class MusicaListener : NotificationListenerService() {
     companion object {
         @Volatile private var inst: MusicaListener? = null
+        val conectado: Boolean get() = inst != null
 
         /** Últimas notificaciones para la pantalla del relicario, respetando la privacidad
          *  que el celular tenga configurada para la pantalla de bloqueo. */

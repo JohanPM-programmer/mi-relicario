@@ -100,6 +100,11 @@ function GLRamo(size){const cv=document.createElement('canvas');cv.width=cv.heig
       gl.enableVertexAttribArray(loc.c);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,F,24);gl.enableVertexAttribArray(loc.hi);gl.vertexAttribPointer(loc.hi,1,gl.FLOAT,false,F,36)},
     dibujar(ry,tl){gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.ry,ry);gl.uniform1f(loc.tl,tl);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)}}}
 
+/* un solo contexto WebGL para el ramo (si se creara uno nuevo cada vez, se acumularían) */
+let GL_RAMO=null;
+function glRamoCompartido(size){if(GL_RAMO&&GL_RAMO.cv.width===size&&!GL_RAMO.perdido)return GL_RAMO;
+  if(GL_RAMO){try{const e=GL_RAMO.cv.getContext('webgl');const x=e&&e.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(_){}}
+  GL_RAMO=GLRamo(size);if(GL_RAMO)GL_RAMO.cv.addEventListener('webglcontextlost',()=>{GL_RAMO&&(GL_RAMO.perdido=true)});return GL_RAMO}
 /* versión rápida para girar en tiempo real: colores cuantizados y caras seguidas del mismo color en un solo trazo */
 const _colC=new Map();
 function renderMeshFast(g,M,rotY,tilt,cx,cy,S,lw){const V=M.V,n=V.length/3,P=M._p&&M._p.length===n*3?M._p:(M._p=new Float32Array(n*3)),R=M._r&&M._r.length===n*2?M._r:(M._r=new Float32Array(n*2));
@@ -180,7 +185,8 @@ draw(c,w,h,t){const dt=this.lt==null?0:Math.min(.1,t-this.lt);this.lt=t;const W=
   if(!this.drag){this.vel+=(.55-this.vel)*Math.min(1,dt*.9);this.ang+=this.vel*dt;this.tilt+=(-.22-this.tilt)*Math.min(1,dt*1.2)}
   const ang=this.ang+Math.sin(t*9)*this.sway;
   /* WebGL (si el celular no lo tiene, se usa el dibujo normal a 30 cuadros por segundo) */
-  if(this.gl===undefined){try{this.gl=GLRamo(Math.min(1100,Math.round(W)))}catch(e){this.gl=null}
+  if(this.gl&&this.gl.perdido){this.gl=undefined;this.Mv=null}
+  if(this.gl===undefined){try{this.gl=glRamoCompartido(Math.min(1100,Math.round(W)))}catch(e){this.gl=null}
     const gs=Math.round((this.gl?this.gl.cv.width:W)/8);[this.gc,this.gg]=mk(gs,gs)}
   let src;
   if(this.gl){if(this.Mv!==this.M){this.gl.subir(this.M);this.Mv=this.M}this.gl.dibujar(ang,this.tilt);src=this.gl.cv}
