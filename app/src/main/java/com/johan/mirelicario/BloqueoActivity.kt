@@ -38,10 +38,11 @@ object Bloqueo {
 
     /** Al apagar la pantalla con música sonando, la pantalla del relicario se prepara de una vez,
      *  así al volver a encender ya está lista (sin ver primero la pantalla de bloqueo normal). */
+    private fun haySonando(): Boolean = Musica.calcular()?.sonando == true
+
     fun alApagar(ctx: Context) {
-        if (!activo(ctx) || BloqueoActivity.abierta || enLlamada(ctx)) return
-        val c = Musica.ctrl() ?: return
-        if (c.playbackState?.state != PlaybackState.STATE_PLAYING || c.metadata == null) return
+        if (!activo(ctx) || enLlamada(ctx)) return
+        if (!haySonando()) return
         if (!Settings.canDrawOverlays(ctx)) return
         try {
             ctx.startActivity(Intent(ctx, BloqueoActivity::class.java)
@@ -50,11 +51,11 @@ object Bloqueo {
     }
 
     fun alEncender(ctx: Context) {
-        if (!activo(ctx) || BloqueoActivity.abierta || enLlamada(ctx)) return
+        if (!activo(ctx) || enLlamada(ctx)) return
+        if (BloqueoActivity.visible) return
         val km = ctx.getSystemService(KeyguardManager::class.java) ?: return
         if (!km.isKeyguardLocked) return
-        val c = Musica.ctrl() ?: return
-        if (c.playbackState?.state != PlaybackState.STATE_PLAYING || c.metadata == null) return
+        if (!haySonando()) return
         if (!Settings.canDrawOverlays(ctx)) return
         try {
             ctx.startActivity(Intent(ctx, BloqueoActivity::class.java)
@@ -64,7 +65,7 @@ object Bloqueo {
 }
 
 class BloqueoActivity : ComponentActivity() {
-    companion object { @Volatile var abierta = false }
+    companion object { @Volatile var abierta = false; @Volatile var visible = false }
     private lateinit var web: WebView
     private var listo = false
     private var arriba = 30f
@@ -132,6 +133,9 @@ class BloqueoActivity : ComponentActivity() {
             web.postDelayed(this, 300)
         }
     }
+
+    override fun onStart() { super.onStart(); visible = true }
+    override fun onStop() { visible = false; super.onStop() }
 
     override fun onPause() {
         web.removeCallbacks(vigia)
