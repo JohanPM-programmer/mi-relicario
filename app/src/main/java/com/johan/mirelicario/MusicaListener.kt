@@ -47,6 +47,10 @@ class MusicaListener : NotificationListenerService() {
             return o.put("items", items).toString()
         }
 
+        /** Borra una notificación (deslizándola a un lado) o todas las que se pueden borrar. */
+        fun borrar(key: String) { try { inst?.cancelNotification(key) } catch (_: Exception) {} }
+        fun borrarTodas() { try { inst?.cancelAllNotifications() } catch (_: Exception) {} }
+
         /** Abre una notificación (después de desbloquear). */
         fun abrir(key: String): Boolean {
             val l = inst ?: return false

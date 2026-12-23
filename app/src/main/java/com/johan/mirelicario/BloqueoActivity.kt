@@ -145,6 +145,7 @@ class BloqueoActivity : ComponentActivity() {
 
     override fun onDestroy() {
         abierta = false
+        try { getSystemService(android.hardware.camera2.CameraManager::class.java)?.unregisterTorchCallback(luzCb) } catch (_: Exception) {}
         Musica.oyentes.remove(oyente)
         try { unregisterReceiver(desbloqueo) } catch (_: Exception) {}
         web.destroy()
@@ -160,7 +161,54 @@ class BloqueoActivity : ComponentActivity() {
         web.evaluateJavascript("window.bloq&&bloq.actualizar(${Musica.estado()})", null)
     }
 
+    /* linterna */
+    private var luz = false
+    private var camLuz: String? = null
+    private val luzCb = object : android.hardware.camera2.CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(id: String, on: Boolean) { if (id == camLuz) luz = on }
+    }
+
+    private fun idLinterna(): String? {
+        camLuz?.let { return it }
+        val cm = getSystemService(android.hardware.camera2.CameraManager::class.java) ?: return null
+        return try {
+            cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+                .also { camLuz = it; cm.registerTorchCallback(luzCb, null) }
+        } catch (_: Exception) { null }
+    }
+
     inner class Puente {
+        @JavascriptInterface fun borrarNotif(key: String) = MusicaListener.borrar(key)
+        @JavascriptInterface fun borrarTodas() = MusicaListener.borrarTodas()
+        @JavascriptInterface fun bateria(): String {
+            val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return "{}"
+            val nivel = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val escala = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+            val est = i.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+            val carga = est == android.os.BatteryManager.BATTERY_STATUS_CHARGING || est == android.os.BatteryManager.BATTERY_STATUS_FULL
+            return "{\"nivel\":${nivel * 100 / escala},\"cargando\":$carga,\"llena\":${est == android.os.BatteryManager.BATTERY_STATUS_FULL}}"
+        }
+        @JavascriptInterface fun alarma(): Double {
+            val am = getSystemService(android.app.AlarmManager::class.java) ?: return 0.0
+            return (am.nextAlarmClock?.triggerTime ?: 0L).toDouble()
+        }
+        @JavascriptInterface fun hayLinterna(): Boolean = idLinterna() != null
+        @JavascriptInterface fun linterna(): Boolean {
+            val id = idLinterna() ?: return false
+            val cm = getSystemService(android.hardware.camera2.CameraManager::class.java) ?: return false
+            return try { cm.setTorchMode(id, !luz); luz = !luz; luz } catch (_: Exception) { luz }
+        }
+        @JavascriptInterface fun camara() = runOnUiThread {
+            val seg = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { startActivity(seg) } catch (_: Exception) {
+                try { startActivity(Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            }
+        }
+        @JavascriptInterface fun brillo(tenue: Boolean) = runOnUiThread {
+            window.attributes = window.attributes.apply {
+                screenBrightness = if (tenue) 0.06f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
         @JavascriptInterface fun estado(): String = Musica.estado()
         @JavascriptInterface fun playPausa() = Musica.playPausa()
         @JavascriptInterface fun siguiente() = Musica.siguiente()
