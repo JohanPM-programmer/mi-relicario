@@ -367,16 +367,21 @@ window.__go=k=>show(k);
 if(NAT){
   SONGS.length=0;SONGS.push({t:'Abre tu playlist',a:'Pon música en Spotify y vuelve aquí',d:0});setPlay(false);
   let clave=null,primera=true,urlUpd=false;
+  /* con la app oculta (celular bloqueado) solo elige fondo la pantalla de bloqueo; al volver se usa ese mismo */
+  const oculta=()=>{try{return NAT&&!!Android.enPantalla&&!Android.enPantalla()}catch(_){return false}};
+  function sincEscena(){if(!NAT||!Android.escenaNativa)return;try{const e=JSON.parse(Android.estado());if(e&&e.hay&&!e.anuncio)clave=e.titulo+'|'+e.artista;
+    const pend=Android.escenaPendiente?Android.escenaPendiente():'',id=pend||Android.escenaNativa(),k=SCENES.findIndex(sc=>sc.id===id);window.__sinc=false;
+    if(k>=0&&id!==scene.id&&!SONGS[0].ad){cv.classList.add('fade');setTimeout(()=>{show(k);cv.classList.remove('fade')},450)}}catch(_){}}
   window.relicario={
     actualizar(e){const s=SONGS[0];
       if(!e||!e.hay){s.t='Abre tu playlist';s.a=Android.tieneMusica()?'Pon música en Spotify y vuelve aquí':'Falta darme permiso para ver tu música';s.d=0;s.ad=false;pos=0;showSong();setPlay(false);$('playlist').classList.remove('oculto');return}
       if(e.aviso&&e.aviso!==window.__aviso)toast('Spotify gratis: por ahora no se puede cambiar de canción');window.__aviso=e.aviso||'';
       const k=e.titulo+'|'+e.artista;
       s.t=e.titulo;s.a=e.artista;s.d=Math.max(1,e.dur/1000);s.ad=!!e.anuncio;pos=e.pos/1000;showSong();setPlay(!!e.sonando);
-      if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){const pend=NAT&&Android.escenaPendiente?Android.escenaPendiente():'',pk=pend?SCENES.findIndex(sc=>sc.id===pend):-1;cv.classList.add('fade');setTimeout(()=>{if(pk>=0)show(pk);else setScene();cv.classList.remove('fade')},450)}primera=false}
+      if(k!==clave){const antes=clave;clave=k;if(!s.ad&&antes!==null&&!primera){if(oculta()){window.__sinc=true}else{cv.classList.add('fade');setTimeout(()=>{if(oculta()){window.__sinc=true;cv.classList.remove('fade');return}const pend=NAT&&Android.escenaPendiente?Android.escenaPendiente():'',pk=pend?SCENES.findIndex(sc=>sc.id===pend):-1;if(pk>=0){if(pend!==scene.id)show(pk)}else setScene();cv.classList.remove('fade')},450)}}primera=false}
       $('seek').disabled=s.ad||!e.puedeAdelantar;$('playlist').classList.toggle('oculto',!!e.sonando)},
     alVolver(){try{pintarBloq()}catch(_){};[['musica','tieneMusica'],['burbuja','tieneBurbuja'],['uso','tieneUso']].forEach(([tp,f])=>{const m=$('bienv').querySelector(`[data-tipo="${tp}"]`);if(m&&Android[f]()&&!m.classList.contains('ok')){m.textContent='¡Listo! ✓';m.classList.add('ok');if($('bienv').classList.contains('on')&&pasos[paso]===m.closest('.paso'))setTimeout(()=>verPaso(paso+1),700)}});
-      try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
+      sincEscena();try{relicario.actualizar(JSON.parse(Android.estado()))}catch(_){}},
     hayVersion(tag,prueba){$('updTxt').textContent=prueba?'Mini actualización de prueba ('+tag+')':'con cositas nuevas para ti';$('upd').classList.add('on')},
     pideOrigen(){$('updTxt').textContent='Activa "Permitir de esta fuente", vuelve y toca Actualizar';$('updBtn').disabled=false;$('upd').classList.remove('bajando')},
     progreso(p){$('upd').classList.add('bajando');$('updBar').style.width=p+'%';$('updTxt').textContent=p>=100?'Listo, toca Instalar':'Descargando… '+p+'%';$('updBtn').disabled=p<100;if(p>=100)$('updBtn').textContent='Instalar'},

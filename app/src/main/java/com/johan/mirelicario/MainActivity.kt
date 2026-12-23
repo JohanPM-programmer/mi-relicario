@@ -195,6 +195,8 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun escena(id: String, fijo: Boolean, lista: String) =
             Reproductor.ponerEscena(id, fijo, lista.split(",").filter { it.isNotBlank() })
         @JavascriptInterface fun escenaPendiente(): String = Reproductor.tomarPendiente()
+        @JavascriptInterface fun escenaNativa(): String = Reproductor.escenaActual()
+        @JavascriptInterface fun enPantalla(): Boolean = visible
         @JavascriptInterface fun modoBloqueo(): Boolean = Bloqueo.activo(this@MainActivity)
         @JavascriptInterface fun cambiarModoBloqueo(on: Boolean) { Reproductor.prefs(this@MainActivity).edit().putBoolean("modoBloqueo", on).apply() }
         @JavascriptInterface fun probarBloqueo() = runOnUiThread { startActivity(Intent(this@MainActivity, BloqueoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
