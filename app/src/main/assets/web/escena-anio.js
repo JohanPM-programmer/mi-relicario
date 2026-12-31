@@ -181,3 +181,4 @@ tap(nx,ny){const x=nx*L,y=ny*L;
 
 const E=window.ESCENAS;{const i=E.findIndex(s=>s.id===Anio.id);if(i>=0)E[i]=Anio;else E.push(Anio)}
 })();
+
