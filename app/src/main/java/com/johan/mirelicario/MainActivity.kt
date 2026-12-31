@@ -95,11 +95,33 @@ class MainActivity : ComponentActivity() {
         Musica.conectar(this)
         Reproductor.iniciar(this)
         /* si Android detuvo el servicio de notificaciones (ahorro de batería), volver a activarlo */
-        if (Musica.tienePermiso(this) && !MusicaListener.conectado) try {
-            android.service.notification.NotificationListenerService.requestRebind(android.content.ComponentName(this, MusicaListener::class.java))
-        } catch (_: Exception) {}
+        MusicaListener.revivir(this)
+        revisarServicio()
         pedirNotificaciones()
         if (listo) js("window.relicario&&relicario.alVolver()")
+    }
+
+    private var avisoServicio = false
+    /** Si el celular sigue con el servicio apagado, explicar cómo dejar que la app funcione en segundo plano (una vez por apertura). */
+    private fun revisarServicio() {
+        if (avisoServicio || !Musica.tienePermiso(this)) return
+        android.os.Handler(mainLooper).postDelayed({
+            if (MusicaListener.conectado || isFinishing || !visible || avisoServicio) return@postDelayed
+            avisoServicio = true
+            val pm = getSystemService(android.os.PowerManager::class.java)
+            val libre = pm?.isIgnoringBatteryOptimizations(packageName) == true
+            val d = android.app.AlertDialog.Builder(this)
+                .setTitle("Tu celular pausó la burbujita 💗")
+                .setNegativeButton("Ahora no", null)
+            if (!libre) d.setMessage("Para que la burbujita y la pantalla del relicario no se apaguen solas, deja que Mi Relicario funcione sin restricciones de batería.")
+                .setPositiveButton("Permitir") { _, _ ->
+                    if (!abrir(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName"))))
+                        abrir(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
+            else d.setMessage("Apaga y vuelve a prender el permiso de notificaciones de Mi Relicario para despertarla.")
+                .setPositiveButton("Abrir ajustes") { _, _ -> abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            d.show()
+        }, 5000)
     }
 
     override fun onPause() {

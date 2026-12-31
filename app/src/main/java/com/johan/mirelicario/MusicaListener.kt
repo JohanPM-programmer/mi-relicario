@@ -2,6 +2,7 @@ package com.johan.mirelicario
 
 import android.app.Notification
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,6 +19,21 @@ class MusicaListener : NotificationListenerService() {
     companion object {
         @Volatile private var inst: MusicaListener? = null
         val conectado: Boolean get() = inst != null
+
+        /** Revive el servicio: primero lo pide normal y, si el sistema no responde, lo apaga y prende (MyOS, MagicOS). */
+        fun revivir(ctx: Context) {
+            if (inst != null || !Musica.tienePermiso(ctx)) return
+            val cn = ComponentName(ctx, MusicaListener::class.java)
+            try { NotificationListenerService.requestRebind(cn) } catch (_: Exception) {}
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                if (inst == null) try {
+                    val pm = ctx.packageManager
+                    pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP)
+                    pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP)
+                    NotificationListenerService.requestRebind(cn)
+                } catch (_: Exception) {}
+            }, 2000)
+        }
 
         /** Últimas notificaciones para la pantalla del relicario, respetando la privacidad
          *  que el celular tenga configurada para la pantalla de bloqueo. */
@@ -96,6 +112,8 @@ class MusicaListener : NotificationListenerService() {
         Musica.desconectar()
         soltar()
         inst = null
+        /* si el sistema lo desconectó, pedir que lo vuelva a conectar enseguida */
+        try { NotificationListenerService.requestRebind(ComponentName(this, MusicaListener::class.java)) } catch (_: Exception) {}
     }
 
     private fun soltar() {
